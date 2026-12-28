@@ -64,7 +64,7 @@ docs/
 3. **完了（done）**:
    - **完了基準**: 以下のすべてを満たした時点で移動します（※中止の場合は、中止理由を明記すれば移動可能）。
      - 受け入れ条件がすべてチェック済みであること
-     - `src/`・`data/`・`assets/` を変更した場合、`scripts/build.py` を実行して `index.html` が最新状態に再ビルドされていること
+     - `src/`・`data/`・`assets/` を変更した場合、現行のビルド手順で本番ビルドが成功していること（Phase 0 基盤移行タスク [2026-12-29_react-ts-vite-foundation.md](./todo/2026-12-29_react-ts-vite-foundation.md) の完了前は `scripts/build.py` による `index.html` 再ビルド、完了後は `npm run build`（型チェック＋Vite 本番ビルド））
      - ブラウザ上で主要フローおよび変更箇所の動作確認を行い、コンソールエラー等の問題がないこと
      - 仕様変更を伴う場合、`docs/SPEC.md` が最新化されていること
      - Claude レビューで `VERDICT: PASS` および `ACTION_REQUIRED: NO`（Minor 指摘も含めすべて解消、または動作に影響しない Minor 指摘を `docs/backlog/todo/` に起票・引き継ぎ済みであることが再レビューで確認済み）であること
@@ -113,6 +113,7 @@ docs/
 ## 5. AIエージェント向けの注意
 
 - 作業着手前に必ず `todo/` と `in-progress/` を確認すること。
+- Phase 1 以降のタスク（[REQUIREMENTS.md](../REQUIREMENTS.md) §4 ロードマップ参照）は Phase 0 基盤移行の完了を前提とし、ビルド検証は `npm run build`、保存データは `StorageRepository` 経由のプロフィール単位4領域（`profiles[id].settings` / `matchStats` / `training` / `progression`）を基準とすること。
 - 改善案の起票のみ依頼された場合は、共通雛形に従って `docs/backlog/todo/` に作成すること（フォルダを唯一の正とし、ファイル内に「状態」フィールドを書かないこと）。
 - 着手時は `todo/` から `in-progress/` へ `git mv` し、実装〜Claudeレビュー往復中は `in-progress/` に維持すること。
 - Claude は `[Minor]` 指摘のみの場合でも `VERDICT: PASS` を出力するが、`[Minor]` 指摘を修正するか、動作に影響しない改善として次回以降のタスク用に `docs/backlog/todo/` へバックログ化して再レビューで `ACTION_REQUIRED: NO` が確認されるまでは、`done/` に移動しないこと。
