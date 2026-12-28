@@ -13,7 +13,8 @@
 - ビルド構成:
   - ソース編集対象: `src/karuta_lab.template.html`、`data/poems.json`、`assets/poets/`
   - 配信用成果物: `index.html`（`scripts/build.py` で生成。直接編集せず、必ずテンプレートやデータを修正して再ビルドする）
-- 仕様書: `docs/SPEC.md`
+- 仕様書（現行 As-Is）: `docs/SPEC.md`
+- 要件定義・拡張方針・ロードマップ（To-Be / Non-Goals）: `docs/REQUIREMENTS.md`
 
 ---
 
@@ -24,7 +25,7 @@
 2. 改善案・タスクの起票時は、`docs/backlog/README.md` の共通雛形および命名規則（`YYYY-MM-DD_<english-kebab-case>.md`）に従い、`docs/backlog/todo/` に作成する
 3. 機能実装・修正に着手する際は、最新の `main` から作業用ブランチを作成する（命名: `feature/<機能名>` または `fix/<不具合内容>`）
 4. バックログ運用ルールに従い、対象タスクを `docs/backlog/todo/` から `docs/backlog/in-progress/` へ `git mv` で移動する
-5. 着手前に、当該タスクファイル（背景・仕様・受け入れ条件）および `docs/SPEC.md` を精読する
+5. 着手前に、当該タスクファイル（背景・仕様・受け入れ条件）および `docs/SPEC.md`・`docs/REQUIREMENTS.md` を精読する
 6. 仕様が不明瞭な場合は勝手に創作せず、既存ドキュメントを最優先とし、必要に応じてオーナーに確認する
 
 ---

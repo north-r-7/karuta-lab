@@ -23,6 +23,6 @@
 ## 検証結果
 
 ## メモ・未解決事項
-- **配信ファイルサイズの検討（重要）**: 現状 `scripts/build.py` は `assets/poets/*.jpg` を縮小（最大 320x427, JPEG quality=82）して Base64 で単一ファイル `index.html` にインライン埋め込みしている。現在8名で約 780KB 程度のため、100名分すべてを Base64 埋め込みすると数MB〜十数MB規模になる可能性がある。
-  - 単一ファイル完結を維持する（WebP化・解像度最適化等）か、GitHub Pages 等の配信向けに外部画像参照＋遅延読み込み（`loading="lazy"`）へ切り替えるかは、追加枚数が増えてきた段階で方針を判断する。
-- 未作成92名のうち、どのバッチ（例: まず SSR 残り全員、次に五色「青」20首など）から着手するかは開始時に決定する。
+- **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**:
+  - Phase 0 の React+TS+Vite 移行（[2026-12-29_react-ts-vite-foundation.md](./2026-12-29_react-ts-vite-foundation.md)）により単一 HTML への Base64 埋め込みは廃止し、外部静的アセット（`assets/poets/` ＋ `loading="lazy"`、WebP等の最適化推奨）として配信する方針に確定。
+  - 92名分を一括完了待ちにせず、フォールバック表示を維持したままバッチ単位（SSR残り → 五色20首ごと等）で段階追加してよい。

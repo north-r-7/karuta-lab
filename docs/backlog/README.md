@@ -10,7 +10,8 @@
 
 ```text
 docs/
-├── SPEC.md              # 仕様書
+├── SPEC.md              # 現行仕様書（As-Is）
+├── REQUIREMENTS.md      # 要件定義書（To-Be・拡張設計・Non-Goals・ロードマップ）
 ├── review-prompt.md     # コードレビュー指示書（Reviewer: Claude）
 └── backlog/
     ├── README.md        # 本運用ルール

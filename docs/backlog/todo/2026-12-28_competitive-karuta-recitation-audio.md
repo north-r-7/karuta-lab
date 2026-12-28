@@ -26,6 +26,8 @@
 ## 検証結果
 
 ## メモ・未解決事項
-- 「将来的に」対応する長期構想タスクとして位置づける。
-- iOS Safari / Android Chrome ではユーザー操作（タップ）を起点としない自動音声再生が制限されるため、`AudioContext` や `HTMLAudioElement` のアンロック設計が重要になる。
+- **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**:
+  - Phase 4 の長期構想タスクとして位置づけ、権利不明音源の利用は恒久NG（パブリックドメイン／CC確認済み／独自収録・利用規約適合TTSのみ採用）とする。
+  - Phase 0 の外部アセット配信構成（`assets/audio/` 等からのオンデマンド／プリロード配信＋未ロード／オフライン時の Web Speech API フォールバック）を前提とする。
+- iOS Safari / Android Chrome（および将来の PWA / Capacitor 環境）ではユーザー操作（タップ）を起点としない自動音声再生が制限されるため、`AudioContext` や `HTMLAudioElement` のアンロック設計が重要になる。
 - 決まり字タイミングの正確な計測を行うには、各首の音声ファイルごとに「上の句開始位置」「決まり字到達位置（ms）」のメタデータを持たせる設計が望ましい。
