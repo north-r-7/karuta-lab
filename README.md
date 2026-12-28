@@ -28,7 +28,13 @@ karuta-lab/
 ├── scripts/
 │   └── build.py                 # template + data + assets から index.html を生成
 └── docs/
-    └── SPEC.md                  # 仕様書
+    ├── SPEC.md                  # 仕様書
+    ├── review-prompt.md         # コードレビュー指示書（Reviewer: Claude）
+    └── backlog/                 # 機能開発・改善案のバックログ管理
+        ├── README.md            # バックログ運用ルール
+        ├── todo/                # 未対応のタスク・改善案
+        ├── in-progress/         # 対応中
+        └── done/                # 完了・中止
 ```
 
 ## ローカル実行 & 再ビルド
