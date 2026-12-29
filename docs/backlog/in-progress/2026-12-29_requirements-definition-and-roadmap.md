@@ -7,6 +7,7 @@
   - `2bc4caf` docs: define product requirements, architecture roadmap, and backlog updates
   - `6a565f9` docs(backlog): align backlog tasks with requirements definition
   - `b6218f0` docs(backlog): track requirements definition task with remaining action items
+  - `2c515a6` docs(requirements): resolve review items 6-14 and sync backlog tasks
 
 ## 背景
 本格的な機能拡張に先立ち、現行仕様（As-Is: `docs/SPEC.md`）と目指す姿（To-Be）・拡張アーキテクチャ方針・Non-Goals・ロードマップを `docs/REQUIREMENTS.md` として正式定義し、既存バックログ全16タスクをその方針に整合させる。
@@ -44,6 +45,10 @@
   14. `navigator.language` による言語自動判定は初回デフォルトプロフィールおよび新規プロフィール作成時の `settings.lang` 初期値とし、作成後はプロフィールごとに独立保持する旨を `REQUIREMENTS.md` §2.4・i18n タスク・profile タスクに明記（i18n タスクの画面一覧も4タブ＋アリーナ構成に同期）。
   - 参考事項: `2026-12-28_competitive-karuta-recitation-audio.md` の旧記述「キャラ別 rate/pitch」を現行の「読み上げテンポ `tempoId` 別の `rate`/`pitch` 設定」に修正。
   - `docs/` 配下の全 Markdown 相対リンク検証を実施し、リンク切れ 0 件を確認。
+- 2026-12-29 再レビュー（`2c515a6`）の `[Minor]` 指摘 3 件をすべて修正済み:
+  1. `2026-12-29_local-multi-profile-and-backup.md` L20 の領域説明を `REQUIREMENTS.md` §2.3 の定義に合わせて `settings`（全解放フラグ `allUnlocked` 等）・`progression`（段階アンロック進捗 `unlockStep` / `onboardingDone` 等）に統一。
+  2. `REQUIREMENTS.md` §2.3 および `2026-12-29_tutorial-and-progressive-feature-unlock.md` に全解放の優先判定ルール（「`settings.allUnlocked === true` の場合は `progression.unlockStep` に関わらず全対局設定を解放扱いとし、マイグレーション時も `unlockStep: 1` のまま `allUnlocked = true` で全解放する」単一ルール）を明記。
+  3. `REQUIREMENTS.md` §2.3・Phase 0 タスク・tutorial タスクにて `assistUsed` を「対局開始時点または対局中の切替を含め、当該対局中に `showKimariji` または `showCardHint` が一度でも ON であった場合に `true`、終始両方 OFF の場合に `false`（`hiraganaOnly`・`horizontalText` は含めない）」と厳密に定義。あわせて `REQUIREMENTS.md` §2.1 冒頭文（L50）に `+ Vitest` を追記。
 - 本ブランチはドキュメントのみの変更のため、ビルド・ブラウザ検証は対象外。
 
 ## メモ・未解決事項
@@ -65,3 +70,50 @@
 
 #### 参考（対応済み）
 - [x] audio タスク本文の旧仕様「キャラ別 rate/pitch」記述を現行の「読み上げテンポ `tempoId` 別の `rate`/`pitch` 設定」に修正済み。
+
+
+## レビュー結果（Claude / 2026-12-29 / 2c515a6）
+
+VERDICT: PASS
+ACTION_REQUIRED: YES
+
+### 概要
+- 確認ブランチ: docs/requirements-definition-and-roadmap
+- コミット: 2c515a6
+- 判定: VERDICT: PASS / ACTION_REQUIRED: YES
+- 判定理由: 前回指摘 6〜14 はすべて REQUIREMENTS.md および関連バックログに反映され、`docs/` 配下の相対リンク切れは 0 件、`ニックネーム`・`キャラ別 rate/pitch` 等の旧記述の残存もありません。[Blocker] / [Major] はありません。ただし文書間の軽微な不整合（[Minor]）が 3 件あり、修正または `todo/` への引き継ぎが未了のため ACTION_REQUIRED は YES とします。
+
+---
+
+### 指摘事項一覧
+
+#### [Blocker]
+- なし
+
+#### [Major]
+- なし
+
+#### [Minor]
+- `docs/backlog/todo/2026-12-29_local-multi-profile-and-backup.md:20`
+  - 理由: `settings` の説明に「アンロック状態等」とあるが、REQUIREMENTS.md §2.3（L86・L89）の対応表では `unlockStep` / `onboardingDone` は `progression`、`allUnlocked`（全解放フラグ）のみ `settings` に置く定義であり、tutorial タスクも解放状態は `progression` に保存すると記載している。領域の帰属を取り違えて実装されるおそれがある。
+  - 改善案: profile タスクの当該行を「`settings`（ひらがな表示・スキン・テンポ・全解放フラグ等）」「`progression`（XP・段位・バッジ・ポイント・アンロック進捗等）」に修正する。
+  - 状態: 未対応（要修正または `docs/backlog/todo/` への起票が必要）
+- `docs/REQUIREMENTS.md:86,89`
+  - 理由: 全解放が `settings.allUnlocked`（旧 `totalGames > 0` なら `true`）と `progression.unlockStep`（同条件で最大値）の二重管理になっており、どちらが正かが定義されていない。経験者モードの全解放ボタンがどちらを更新するか、片方だけ更新された場合の解釈が実装時にぶれる。
+  - 改善案: 「全解放は `allUnlocked` が `true` なら `unlockStep` に関わらず全解放扱い」等の優先ルールを §2.3 または tutorial タスクに 1 行明記するか、どちらか一方に統一する。
+  - 状態: 未対応（要修正または `docs/backlog/todo/` への起票が必要）
+- `docs/REQUIREMENTS.md:91`（および `docs/backlog/todo/2026-12-29_tutorial-and-progressive-feature-unlock.md:54`）
+  - 理由: `assistUsed` の定義が「`showCardHint` 等の使用有無」と曖昧。`showKimariji`（決まり字ハイライト）や `hiraganaOnly` を含めるか、対局中に切り替えた場合の扱いが不明で、後続の打ち筋診断（`matchStats` を入力とする）の判定がぶれる。あわせて §2.1 冒頭（L50）の移行先記述は Vitest が含まれておらず、見出し・箇条書きと不一致。
+  - 改善案: `assistUsed` を「対局開始時点で `showKimariji` または `showCardHint` が ON」等の判定式で明文化し、L50 の記述に Vitest を追記する。
+  - 状態: 未対応（要修正または `docs/backlog/todo/` への起票が必要）
+
+---
+
+### 検証チェックリスト（確認した観点）
+- [x] 受け入れ条件の充足: 本タスクの受け入れ条件 5 件はチェック済みで、反映内容を実ファイルで確認した。残る 1 件（Claude レビュー PASS かつ ACTION_REQUIRED: NO）は本レビューと Minor 解消後に確定する。
+- [x] 前回指摘および Minor 指摘の解消・バックログ化確認: 指摘 6〜14 と audio タスクの旧記述が解消されていることを REQUIREMENTS.md §2.1〜2.6・§3.1-4/7・§3.2-2 と各タスクで確認した。今回の [Minor] 3 件は未解消。
+- [x] ビルド整合性・`index.html` の最新化確認: 本ブランチはドキュメントのみの変更で、`src/`・`data/`・`assets/` の差分はなく対象外。AGENTS.md・review-prompt.md の `build.py` 記述は Phase 0 完了時に同期する方針で、REQUIREMENTS §2.1 と Phase 0 タスクに明記されており矛盾しない。
+- [x] ゲーム状態管理・タイマー／音声・Chart.js リソース破棄の確認: コード変更なしのため対象外。
+- [x] 競技かるたロジック・計測・`poems.json` 整合性の確認: コード変更なしのため対象外。SPEC.md の CPU 遅延値・空札 1500ms・保存キーは前回確認済みでこのコミットでの変更なし。
+- [x] `localStorage` 後方互換・空状態・エッジケースの確認: v2/v1→v3 対応表で `verticalText`→`horizontalText` 反転、`partnerPoemId` / `tempoId` の未定義デフォルト、旧キー保持（全初期化時のみ全削除）、`history` 既存レコードの `assistUsed` 未定義許容を確認した。
+- [x] 4スキン（CSS変数）・レスポンシブ・縦書き／ひらがな表示の確認: コード変更なし。非機能要件 §2.6 に 360px〜・`cyber` 含むコントラスト方針が定義されていることを確認した。

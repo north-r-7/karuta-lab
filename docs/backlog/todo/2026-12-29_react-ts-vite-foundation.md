@@ -27,7 +27,7 @@
      - UI コンポーネントからの `localStorage` 直アクセスを禁止し、`StorageRepository` インターフェース経由とする。
      - [REQUIREMENTS.md](../../REQUIREMENTS.md) §2.3 のフィールド移行マッピング表に従い、`karuta_lab_state_v3`（`{ schemaVersion: 3, activeProfileId, profiles: { [id]: { meta, settings, matchStats, training, progression } } }`）を実装する。
      - 既存の `karuta_lab_state_v2` / `karuta_lab_state_v1` データが存在する場合は、初回ロード時にデフォルトプロフィールへ自動マイグレーションする。**マイグレーション後も旧キー（`v2` / `v1`）は削除せず読み取り専用バックアップとして残し**、データ全初期化実行時のみ `v3`・`v2`・`v1` すべてを削除する。
-     - 通常対局（苦手札特訓・アシストON含む）はすべて `matchStats` に計上し、`matchStats.history[]` の新規レコードには `assistUsed: boolean`（`showCardHint` 等のアシスト使用有無）を記録する。
+     - 通常対局（苦手札特訓・アシストON含む）はすべて `matchStats` に計上し、`matchStats.history[]` の新規レコードには `assistUsed: boolean`（対局開始時点または対局中の切替を含め、当該対局中に `showKimariji` または `showCardHint` が一度でも ON であった場合に `true`、終始両方 OFF の場合に `false` ※`hiraganaOnly`・`horizontalText` は含めない）を記録する。
    - **`OpponentProvider` / ゲームエンジンの分離**:
      - 将来のオンライン対戦等を見据え、対戦相手ロジック（ソロ／CPU）と計測ロジックを UI 描画から分離する。
    - **軽量 `i18n` フック土台と内部ID英語スラッグ化**:

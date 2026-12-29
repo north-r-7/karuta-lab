@@ -47,7 +47,7 @@ flowchart TD
 ## 2. 拡張性・技術アーキテクチャ方針
 
 ### 2.1 フロントエンド基盤：React (TypeScript) + Vite + Tailwind CSS + Vitest
-現行の単一テンプレート（約2,400行の手動DOM更新）＋外部CDN依存＋`scripts/build.py` による全画像 Base64 埋め込み方式から、Phase 0 の基盤タスクで **React (TypeScript) + Vite + Tailwind CSS** へ移行します。
+現行の単一テンプレート（約2,400行の手動DOM更新）＋外部CDN依存＋`scripts/build.py` による全画像 Base64 埋め込み方式から、Phase 0 の基盤タスクで **React (TypeScript) + Vite + Tailwind CSS + Vitest** へ移行します。
 
 - **コンポーネント共通化**: `<KarutaCard />`（縦書き/横書き・ひらがな/漢字・ローマ字補助・ヒントバッジ）や `<PoetCard />`（現代風/小倉百人一首風・レアリティ・豪華枠）を共通コンポーネント化し、対局・暗記・札流し・名鑑・ガチャで再利用する。
 - **CDN脱却とオフライン耐性**: Tailwind CSS・Chart.js・Lucide Icons・confetti をローカルビルドに同梱し、将来の PWA オフライン化および Capacitor ネイティブアプリ審査にそのまま通る構成にする。
@@ -86,9 +86,11 @@ flowchart LR
     | `settings` | `cardCount`, `karaCount`, `setMode`, `goshikiColor`, `opponentMode`, `partnerPoemId`（未定義時 `17`）, `tempoId`（未定義時 `'normal'`）, `skinId`, `hiraganaOnly`, `horizontalText`（旧 `verticalText` がある場合は `!verticalText`、未定義時 `false`）, `showKimariji`, `showCardHint`, `voiceOn`, `soundOn` | `lang`（`navigator.language` 判定値）, `cardStyle: 'modern'`, `allUnlocked`（旧 `stats.totalGames > 0` なら `true`、新規は `false`） |
     | `matchStats` | `totalGames`, `totalRounds`, `totalTaken`, `totalOtetsuki`, `totalKaraAvoided`, `fastestMs`, `history[]`, `perPoem` | `history[]` の新規レコードに `assistUsed: boolean`（既存履歴は未定義/`false` 許容） |
     | `training` | — | `memorization: {}`, `mnemonics: {}`, `fudanagashi: { bestMsBySet: {}, history: [] }` |
-    | `progression` | `xp`, `unlockedBadges[]` | `unlockStep`（旧 `totalGames > 0` なら最大解放値、新規は `1`）, `onboardingDone`（旧 `totalGames > 0` なら `true`、新規は `false`）, `points: 0`, `completedMissions: []`, `ownedCosmetics: { icons: [], frames: [], cardBorders: {} }` |
-- **`matchStats`（実戦スタッツ）計上対象の明確化**:
-  - **計上するもの**: **通常対局すべて（苦手札特訓 `setMode: 'weak'`、および決まり字ハイライト `showKimariji` や場札ヒントバッジ `showCardHint` 等のアシスト ON での対局を含む）**。これにより、キッズのアシスト付きプレイでも成長推移が可視化され、苦手札特訓で克服した札の獲得率が正しく更新される。ただし対局履歴 `history[]` には `assistUsed: boolean`（`showCardHint` 等の使用有無）を記録し、後から識別可能にする。
+    | `progression` | `xp`, `unlockedBadges[]` | `unlockStep: 1`（段階アンロック進捗カウンタ）, `onboardingDone`（旧 `totalGames > 0` なら `true`、新規は `false`）, `points: 0`, `completedMissions: []`, `ownedCosmetics: { icons: [], frames: [], cardBorders: {} }` |
+  - **全解放フラグと段階アンロック進捗の優先ルール**: `settings.allUnlocked` は経験者向け全解放オーバーライドフラグ、`progression.unlockStep` は初心者モードでの段階解放ステップ（`1`〜）とする。**`settings.allUnlocked === true` の場合は `progression.unlockStep` の値に関わらず全対局設定を解放済みとして扱う**（初回「経験者モード」選択・設定画面の「経験者向けワンタップ全解放」実行・旧 `totalGames > 0` データ移行時は `settings.allUnlocked = true` かつ `progression.onboardingDone = true` を設定する。`settings.allUnlocked === false` の場合のみ `progression.unlockStep` に応じて段階解放する）。
+- **`matchStats`（実戦スタッツ）計上対象と `assistUsed` 判定式の明確化**:
+  - **計上するもの**: **通常対局すべて（苦手札特訓 `setMode: 'weak'`、およびアシスト ON での対局を含む）**。これにより、キッズのアシスト付きプレイでも成長推移が可視化され、苦手札特訓で克服した札の獲得率が正しく更新される。
+  - **`assistUsed` の厳密定義**: 対局履歴 `matchStats.history[]` の各レコードに記録する `assistUsed: boolean` は、**「対局開始時点または対局中のヒント切替を含め、当該対局中に決まり字に関わる解答補助（`showKimariji`［決まり字ハイライト］または `showCardHint`［場札の決まり字ヒントバッジ］）が一度でも ON であった場合に `true`、対局を通じて両方 OFF であった場合に `false`」** と定義する（※文字表記・組版設定である `hiraganaOnly`・`horizontalText` は `assistUsed` 判定に含めない）。
   - **計上しないもの（除外）**: **チュートリアル対局（初回および再閲覧）**、ならびに **暗記練習モード・和歌クイズ・札流しタイムアタック**（これらは `training` または `progression` にのみ記録し、`matchStats` の獲得率・反応速度には一切合算しない）。
 - **JSON バックアップ出力＆インポート（復元）**:
   - ブラウザデータ消去や端末移行に備え、設定画面からプロフィールの JSON エクスポートおよび厳格なスキーマ検証付きインポートを行えるようにする（※ローカル保存データのみが対象であり、後述の Firebase 匿名認証 `uid` はバックアップ対象外）。
