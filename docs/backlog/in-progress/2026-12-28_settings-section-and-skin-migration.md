@@ -3,7 +3,8 @@
 - 作成日: 2026-12-28
 - 完了日: （doneのみ記入）
 - 対象ブランチ: feature/settings-section-and-skin-migration
-- 関連コミット: （ブランチ内のコミットのみ）
+- 関連コミット:
+  - `9fadd5a` feat(settings): add settings view and reorganize 4-tab navigation
 - 関連タスク:
   - [2026-12-28_mobile-responsive-ui.md](../todo/2026-12-28_mobile-responsive-ui.md)
   - [2026-12-28_competitive-karuta-recitation-audio.md](../todo/2026-12-28_competitive-karuta-recitation-audio.md)
