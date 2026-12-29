@@ -5,7 +5,7 @@
 - 対象ブランチ:
 - 関連コミット: （ブランチ内のコミットのみ）
 - 関連タスク:
-  - [2026-12-28_settings-section-and-skin-migration.md](./2026-12-28_settings-section-and-skin-migration.md)
+  - [2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)
   - [2026-12-28_poet-stories-and-mission-progression.md](./2026-12-28_poet-stories-and-mission-progression.md)
   - [2026-12-28_shimo-and-kimariji-memorization-mode.md](./2026-12-28_shimo-and-kimariji-memorization-mode.md)
 

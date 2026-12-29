@@ -6,7 +6,7 @@
 - 関連コミット: （ブランチ内のコミットのみ）
 - 関連タスク:
   - [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)
-  - [2026-12-28_settings-section-and-skin-migration.md](./2026-12-28_settings-section-and-skin-migration.md)
+  - [2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)
   - [2026-12-29_tutorial-and-progressive-feature-unlock.md](./2026-12-29_tutorial-and-progressive-feature-unlock.md)
 
 ## 背景

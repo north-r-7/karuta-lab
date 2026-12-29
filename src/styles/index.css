@@ -124,6 +124,11 @@ body {
 .border-accent { border-color: var(--accent); }
 .text-muted { color: var(--text-muted); }
 
+:where(button, input, select, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Rarity & Poet Class Gradients (English Slug IDs) */
 .rarity-SSR {
   background: linear-gradient(135deg, #f59e0b, #fde047, #d97706);

@@ -9,7 +9,9 @@ export type FieldCardCount = 5 | 10 | 20 | 30 | 50 | 100;
 export type KaraCardCount = 0 | 5 | 10 | 20 | 30 | 50;
 export type LanguageCode = 'ja' | 'en';
 export type CardStyleId = 'modern' | 'ogura';
-export type TabId = 'home' | 'play' | 'stats' | 'zukan';
+export type PrimaryTabId = 'home' | 'train' | 'stats' | 'zukan';
+export type TabId = PrimaryTabId;
+export type ViewId = PrimaryTabId | 'settings' | 'arena';
 
 export type BadgeId =
   | 'first_game'

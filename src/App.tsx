@@ -8,6 +8,8 @@ import { useKarutaApp } from './hooks/useKarutaApp';
 import { I18nContext, useCreateI18nValue } from './i18n';
 import { HomeView } from './views/HomeView';
 import { PlayArenaView } from './views/PlayArenaView';
+import { SettingsView } from './views/SettingsView';
+import { TrainView } from './views/TrainView';
 import { ZukanView } from './views/ZukanView';
 
 const StatsView = lazy(() => import('./views/StatsView'));
@@ -19,26 +21,30 @@ export function App() {
   return (
     <I18nContext.Provider value={i18nValue}>
       <Header
-        activeTab={app.tab}
+        activeView={app.view}
         soundOn={app.activeProfile.settings.soundOn}
         onSelectTab={app.switchTab}
         onToggleSound={app.toggleSound}
+        onToggleSettings={app.toggleSettings}
       />
 
       <main className="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
-        {app.tab === 'home' && (
+        {app.view === 'home' && (
           <HomeView
             profile={app.activeProfile}
             onUpdateSettings={app.updateSettings}
-            onApplySkin={app.applySkin}
-            onSelectPartner={(id) => app.selectPartnerPoet(id, false)}
             onSpeakPartner={app.speakPartnerQuote}
             onOpenZukan={() => app.switchTab('zukan')}
+            onOpenSettings={app.openSettings}
             onStartGame={app.startGameFromHome}
           />
         )}
 
-        {app.tab === 'play' && (
+        {app.view === 'train' && (
+          <TrainView profile={app.activeProfile} onTrainWeak={app.startWeakTraining} />
+        )}
+
+        {app.view === 'arena' && (
           <PlayArenaView
             settings={app.activeProfile.settings}
             snapshot={app.matchSnapshot}
@@ -50,7 +56,7 @@ export function App() {
           />
         )}
 
-        {app.tab === 'stats' && (
+        {app.view === 'stats' && (
           <Suspense
             fallback={
               <div className="surface rounded-2xl p-8 text-center text-sm text-muted">
@@ -61,16 +67,26 @@ export function App() {
             <StatsView
               profile={app.activeProfile}
               onTrainWeak={app.startWeakTraining}
-              onExportJson={app.exportStatsJson}
-              onOpenResetModal={() => app.setResetModalOpen(true)}
+              onOpenSettings={app.openSettings}
             />
           </Suspense>
         )}
 
-        {app.tab === 'zukan' && (
+        {app.view === 'zukan' && (
           <ZukanView
             perPoem={app.activeProfile.matchStats.perPoem}
             onSelectPoem={(poem) => app.setSelectedModalPoem(poem)}
+          />
+        )}
+
+        {app.view === 'settings' && (
+          <SettingsView
+            settings={app.activeProfile.settings}
+            onUpdateSettings={app.updateSettings}
+            onApplySkin={app.applySkin}
+            onExportJson={app.exportStatsJson}
+            onOpenResetModal={() => app.setResetModalOpen(true)}
+            onBack={app.closeSettings}
           />
         )}
       </main>

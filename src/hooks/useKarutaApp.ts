@@ -14,10 +14,11 @@ import type { StorageRepository } from '../storage/storageRepository';
 import type {
   AppStorageStateV3,
   Poem,
+  PrimaryTabId,
   ProfileData,
   ProfileSettings,
   SkinId,
-  TabId,
+  ViewId,
 } from '../types/models';
 
 const INITIAL_MATCH_SNAPSHOT: MatchViewSnapshot = {
@@ -47,7 +48,8 @@ const INITIAL_MATCH_SNAPSHOT: MatchViewSnapshot = {
 
 export function useKarutaApp(repository: StorageRepository = defaultStorageRepository) {
   const [appState, setAppState] = useState<AppStorageStateV3>(() => repository.loadState());
-  const [tab, setTab] = useState<TabId>('home');
+  const [view, setView] = useState<ViewId>('home');
+  const [lastPrimaryTab, setLastPrimaryTab] = useState<PrimaryTabId>('home');
   const [matchSnapshot, setMatchSnapshot] = useState<MatchViewSnapshot>(INITIAL_MATCH_SNAPSHOT);
   const [resultModalData, setResultModalData] = useState<MatchResultSummary | null>(null);
   const [selectedModalPoem, setSelectedModalPoem] = useState<Poem | null>(null);
@@ -155,40 +157,52 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
     [repository],
   );
 
-  const startNewGame = useCallback(
-    (overrideProfile?: ProfileData) => {
-      const targetProfile = overrideProfile ?? activeProfileRef.current;
-      setResultModalData(null);
-      engineRef.current?.startNewGame(targetProfile);
-    },
-    [],
-  );
+  const startNewGame = useCallback((overrideProfile?: ProfileData) => {
+    const targetProfile = overrideProfile ?? activeProfileRef.current;
+    setResultModalData(null);
+    setView('arena');
+    engineRef.current?.startNewGame(targetProfile);
+  }, []);
 
-  const switchTab = useCallback(
-    (nextTab: TabId) => {
-      if (tab === 'play' && nextTab !== 'play' && engineRef.current?.isActive()) {
-        engineRef.current.abortGame();
-      }
-      setResultModalData(null);
-      setTab(nextTab);
-      if (nextTab === 'play' && !engineRef.current?.isActive()) {
-        startNewGame();
-      }
-    },
-    [tab, startNewGame],
-  );
+  const switchTab = useCallback((nextTab: PrimaryTabId) => {
+    if (engineRef.current?.isActive()) {
+      engineRef.current.abortGame();
+    }
+    setResultModalData(null);
+    setLastPrimaryTab(nextTab);
+    setView(nextTab);
+  }, []);
+
+  const openSettings = useCallback(() => {
+    if (engineRef.current?.isActive()) {
+      engineRef.current.abortGame();
+    }
+    setResultModalData(null);
+    setView('settings');
+  }, []);
+
+  const closeSettings = useCallback(() => {
+    setResultModalData(null);
+    setView(lastPrimaryTab);
+  }, [lastPrimaryTab]);
+
+  const toggleSettings = useCallback(() => {
+    if (view === 'settings') {
+      closeSettings();
+    } else {
+      openSettings();
+    }
+  }, [closeSettings, openSettings, view]);
 
   const startGameFromHome = useCallback(() => {
     engineRef.current?.abortGame();
-    setResultModalData(null);
-    setTab('play');
     startNewGame();
   }, [startNewGame]);
 
   const startWeakTraining = useCallback(() => {
     const lang = activeProfileRef.current.settings.lang;
     const nextState = repository.updateActiveProfile((prof) => {
-      const nextCardCount = (Math.min(prof.settings.cardCount, 20) as ProfileSettings['cardCount']);
+      const nextCardCount = Math.min(prof.settings.cardCount, 20) as ProfileSettings['cardCount'];
       const nextSettings: ProfileSettings = {
         ...prof.settings,
         setMode: 'weak',
@@ -203,8 +217,6 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
     setAppState(nextState);
     const updatedProfile = nextState.profiles[nextState.activeProfileId];
     engineRef.current?.abortGame();
-    setResultModalData(null);
-    setTab('play');
     startNewGame(updatedProfile);
     showToast(translate(lang, 'stats.trainWeakToast'));
   }, [repository, showToast, startNewGame]);
@@ -212,7 +224,8 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
   const quitPlayToHome = useCallback(() => {
     engineRef.current?.abortGame();
     setResultModalData(null);
-    setTab('home');
+    setLastPrimaryTab('home');
+    setView('home');
   }, []);
 
   const toggleSound = useCallback(() => {
@@ -311,13 +324,17 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
 
   return {
     activeProfile,
-    tab,
+    view,
+    lastPrimaryTab,
     matchSnapshot,
     resultModalData,
     selectedModalPoem,
     resetModalOpen,
     toastMessage,
     switchTab,
+    openSettings,
+    closeSettings,
+    toggleSettings,
     updateSettings,
     applySkin,
     toggleSound,
