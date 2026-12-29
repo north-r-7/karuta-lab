@@ -1,4 +1,4 @@
-import { Award, BarChart3, Download, Zap } from 'lucide-react';
+import { Award, BarChart3, Settings, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BadgeIcon } from '../components/BadgeIcon';
 import { BADGES, POEMS } from '../data/poems';
@@ -10,8 +10,7 @@ import { StatsCharts } from './StatsCharts';
 interface StatsViewProps {
   profile: ProfileData;
   onTrainWeak: () => void;
-  onExportJson: () => void;
-  onOpenResetModal: () => void;
+  onOpenSettings: () => void;
 }
 
 type KimarijiFilter = 'all' | '1' | '2' | '3' | '4' | '5' | '6' | 'weak' | 'played';
@@ -25,12 +24,7 @@ const GRADE_STYLES: Record<PoemGradeId, { label: string; className: string }> = 
   none: { label: '-', className: 'surface-alt text-muted' },
 };
 
-export default function StatsView({
-  profile,
-  onTrainWeak,
-  onExportJson,
-  onOpenResetModal,
-}: StatsViewProps) {
+export default function StatsView({ profile, onTrainWeak, onOpenSettings }: StatsViewProps) {
   const { t } = useTranslation();
   const { matchStats, progression, settings } = profile;
 
@@ -91,11 +85,11 @@ export default function StatsView({
   }, [kFilter, matchStats.perPoem, searchQuery, sortBy]);
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-5 pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold flex items-center gap-2">
-            <BarChart3 className="w-6 h-6 text-accent" />
+            <BarChart3 aria-hidden="true" className="w-6 h-6 text-accent" />
             {t('stats.heading')}
           </h1>
           <p className="text-xs text-muted mt-0.5">{t('stats.caption')}</p>
@@ -106,23 +100,16 @@ export default function StatsView({
             onClick={onTrainWeak}
             className="px-3.5 py-2 rounded-xl btn-accent text-xs font-extrabold flex items-center gap-1.5 shadow-sm"
           >
-            <Zap className="w-4 h-4" />
+            <Zap aria-hidden="true" className="w-4 h-4" />
             {t('stats.trainWeak')}
           </button>
           <button
             type="button"
-            onClick={onExportJson}
+            onClick={onOpenSettings}
             className="px-3 py-2 rounded-xl surface text-xs font-bold flex items-center gap-1.5 hover:opacity-80"
           >
-            <Download className="w-4 h-4" />
-            {t('stats.exportJson')}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenResetModal}
-            className="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-500/25"
-          >
-            {t('stats.reset')}
+            <Settings aria-hidden="true" className="w-4 h-4" />
+            {t('stats.openDataSettings')}
           </button>
         </div>
       </div>
@@ -171,7 +158,7 @@ export default function StatsView({
       {/* Badges */}
       <div className="surface rounded-2xl p-4 sm:p-5 shadow-sm">
         <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
-          <Award className="w-4 h-4 text-accent" />
+          <Award aria-hidden="true" className="w-4 h-4 text-accent" />
           {t('stats.badges.heading')}
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -211,10 +198,12 @@ export default function StatsView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('stats.table.searchPlaceholder')}
+              aria-label={t('stats.table.searchPlaceholder')}
               className="surface-alt rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
             <select
               value={kFilter}
+              aria-label={t('stats.filter.all')}
               onChange={(e) => setKFilter(e.target.value as KimarijiFilter)}
               className="surface-alt rounded-xl px-2.5 py-1.5 text-xs font-semibold"
             >
@@ -230,6 +219,7 @@ export default function StatsView({
             </select>
             <select
               value={sortBy}
+              aria-label={t('stats.sort.id')}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="surface-alt rounded-xl px-2.5 py-1.5 text-xs font-semibold"
             >
@@ -245,15 +235,33 @@ export default function StatsView({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700 text-muted">
-                <th className="py-2 px-2">#</th>
-                <th className="py-2 px-2">{t('stats.table.col.poet')}</th>
-                <th className="py-2 px-2">{t('stats.table.col.kimariji')}</th>
-                <th className="py-2 px-2">{t('stats.table.col.poem')}</th>
-                <th className="py-2 px-2 text-right">{t('stats.table.col.seen')}</th>
-                <th className="py-2 px-2 text-right">{t('stats.table.col.acc')}</th>
-                <th className="py-2 px-2 text-right">{t('stats.table.col.otetsuki')}</th>
-                <th className="py-2 px-2 text-right">{t('stats.table.col.avgSpeed')}</th>
-                <th className="py-2 px-2 text-center">{t('stats.table.col.grade')}</th>
+                <th scope="col" className="py-2 px-2">
+                  #
+                </th>
+                <th scope="col" className="py-2 px-2">
+                  {t('stats.table.col.poet')}
+                </th>
+                <th scope="col" className="py-2 px-2">
+                  {t('stats.table.col.kimariji')}
+                </th>
+                <th scope="col" className="py-2 px-2">
+                  {t('stats.table.col.poem')}
+                </th>
+                <th scope="col" className="py-2 px-2 text-right">
+                  {t('stats.table.col.seen')}
+                </th>
+                <th scope="col" className="py-2 px-2 text-right">
+                  {t('stats.table.col.acc')}
+                </th>
+                <th scope="col" className="py-2 px-2 text-right">
+                  {t('stats.table.col.otetsuki')}
+                </th>
+                <th scope="col" className="py-2 px-2 text-right">
+                  {t('stats.table.col.avgSpeed')}
+                </th>
+                <th scope="col" className="py-2 px-2 text-center">
+                  {t('stats.table.col.grade')}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">

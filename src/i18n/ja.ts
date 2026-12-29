@@ -4,10 +4,12 @@ export const jaDictionary = {
   'app.title': '百人一首 KARUTA LAB',
   'app.subtitle': '現代風・歌人召喚 × 競技かるた',
   'nav.home': 'ホーム',
-  'nav.play': '対戦',
+  'nav.train': '練習',
   'nav.stats': 'スタッツ',
   'nav.zukan': '歌人名鑑',
+  'header.navAria': 'メインナビゲーション',
   'header.soundToggleTitle': '効果音 ON/OFF',
+  'header.settingsTitle': '環境・アプリ設定',
   'toast.soundOn': '効果音 ON',
   'toast.soundOff': '効果音 OFF',
 
@@ -79,6 +81,7 @@ export const jaDictionary = {
   'home.partnerVoiceTitle': '推し歌人の決め台詞をきく',
   'home.partnerAlt': '推し歌人',
   'home.partnerLabel': '推し歌人：{author}（{epithet}）',
+  'home.partnerChange': '推しを変更 →',
   'home.stat.collected': '獲得歌人',
   'home.stat.accuracy': '通算獲得率',
   'home.stat.speed': '平均反応',
@@ -108,7 +111,7 @@ export const jaDictionary = {
   'home.set.kimariji12': '1・2字優先',
   'home.set.weak': '苦手札特訓',
   'home.goshikiOption': '{color} (20首)',
-  'home.mode.heading': '対戦モード & 読み上げ・キッズアシスト',
+  'home.mode.heading': '対戦モード（相手・難易度）',
   'home.opp.solo.label': 'ソロ練習',
   'home.opp.solo.sub': 'マイペース',
   'home.opp.easy.label': 'CPU よわい',
@@ -134,12 +137,90 @@ export const jaDictionary = {
   'home.assist.hint.desc': '暗記の初期練習にぴったり',
   'home.assist.voice.title': '音声読み上げ（ブラウザ音声合成）',
   'home.assist.voice.desc': '上の句・下の句や歌人のセリフを読み上げます',
-  'home.gallery.heading': '現代風・詠み人（歌人）ギャラリー',
-  'home.gallery.viewAll': '全100首を見る →',
-  'home.gallery.caption': 'タップで「推し歌人」に設定！札を取ると各句の歌人がカットイン召喚されます',
   'home.gallery.partnerBadge': '推し',
-  'home.skin.heading': 'スキン着せ替え',
+  'home.envSummary.heading': '現在の環境・学習アシスト',
+  'home.envSummary.openSettings': '表示・音声・スキン設定 →',
+  'home.envSummary.skin': 'スキン: {skin}',
+  'home.envSummary.tempo': 'テンポ: {tempo}',
+  'home.envSummary.voiceOn': '読み上げ ON',
+  'home.envSummary.voiceOff': '読み上げ OFF',
+  'home.envSummary.scriptHiragana': 'すべてひらがな',
+  'home.envSummary.scriptKanji': '漢字・かな',
+  'home.envSummary.dirHorizontal': '横書き札',
+  'home.envSummary.dirVertical': '縦書き札',
+  'home.envSummary.assistOn': '決まり字アシスト ON',
+  'home.envSummary.assistOff': '決まり字アシスト OFF',
+  'home.mission.heading': 'ミッション・目標',
+  'home.mission.comingSoonBadge': 'Phase 3 公開予定',
+  'home.mission.desc':
+    '歌人ストーリー＆プレイミッション報酬機能は今後のアップデートで登場します。まずは100首の歌人名鑑コンプリートと実績バッジ獲得を目指そう！',
+  'home.mission.openZukan': '歌人名鑑を見る →',
   'home.startGame': 'かるた対局をスタート！',
+
+  // Train View
+  'train.heading': 'かるた練習道場',
+  'train.caption': '決まり字暗記・札流し・苦手克服など、基礎から競技スピードまで鍛える練習メニュー',
+  'train.activeSection.heading': '今すぐできる実戦特訓',
+  'train.weak.title': '苦手札ピンポイント特訓',
+  'train.weak.desc':
+    'これまでの対局データから、獲得率が低い札やお手付きが多い札を優先して出題します（最大20枚）。',
+  'train.weak.countLabel': '現在の重点特訓対象：{count}首',
+  'train.weak.noDataNote': '※対局データが少ないうちは未獲得札・ランダム札も交えて出題されます',
+  'train.weak.action': '苦手札で特訓スタート！',
+  'train.upcomingSection.heading': '今後のアップデートで追加予定の練習モード',
+  'train.comingSoonBadge': '準備中',
+  'train.memorization.title': '決まり字・下の句 暗記モード',
+  'train.memorization.desc':
+    'フラッシュカードと4択クイズで「むすめふさほせ」から6字決まりまで段階的に暗記できます。',
+  'train.fudanagashi.title': '札流し タイムアタック',
+  'train.fudanagashi.desc':
+    '100首の上の句を見て即座に下の句を思い出す高速反復トレーニング。自己ベスト計測にも対応予定。',
+  'train.mnemonic.title': '語呂合わせ暗記ノート',
+  'train.mnemonic.desc':
+    'オリジナル語呂合わせと、自分で編集できる「マイ語呂合わせ」メモで楽しく記憶を定着させます。',
+
+  // Settings View
+  'settings.heading': '環境・アプリ設定',
+  'settings.caption':
+    'スキン着せ替え・文字表示・学習アシスト・音声テンポ・データ管理を設定します（変更は即座に自動保存されます）',
+  'settings.back': '戻る',
+  'settings.selectedBadge': '選択中',
+  'settings.comingSoonBadge': '準備中',
+  'settings.skin.heading': 'スキン着せ替え',
+  'settings.skin.desc': '画面全体のカラーテーマと札の雰囲気を切り替えられます',
+  'settings.assist.heading': '表示・学習アシスト',
+  'settings.assist.desc':
+    'お子さまの学習段階や好みにあわせて札の文字表記・決まり字ヒントを切り替えられます',
+  'settings.assist.historyNote':
+    '※「決まり字ハイライト」または「札に決まり字ヒント表示」をONにした対局は履歴にアシスト使用として記録されます（「すべてひらがな表示」「札を横書きにする」は表記設定のためアシスト扱いになりません）。',
+  'settings.audio.heading': '音声・読み上げテンポ',
+  'settings.audio.desc': '読み上げ音声・効果音のON/OFFと、句を読み上げるスピードを設定します',
+  'settings.audio.sound.title': '効果音（札払い・合図音）',
+  'settings.audio.sound.desc':
+    '札を取ったときやお手付き時の効果音を鳴らします（ヘッダー右上の音量ボタンと連動）',
+  'settings.audio.recitationSlot.title': '競技かるた読み上げ音源切替',
+  'settings.audio.recitationSlot.desc':
+    '本格的な競技かるた読み上げ録音データの切替機能は今後のアップデートで対応予定です',
+  'settings.future.heading': '言語・進行オプション',
+  'settings.future.lang.title': '表示言語（日本語 ⇄ English）',
+  'settings.future.lang.desc':
+    '現在：日本語（英語UI・ローマ字補助表示は今後のアップデートで公開予定）',
+  'settings.future.unlock.title': '経験者向けワンタップ全解放',
+  'settings.future.unlock.desc':
+    '段階アンロック導入後も、経験者の方はここから全難易度をワンタップで解放できます',
+  'settings.data.heading': 'データ管理',
+  'settings.data.desc': '戦績データのJSON書き出しや初期化を行います',
+  'settings.data.export.title': 'スタッツ JSON エクスポート',
+  'settings.data.export.desc':
+    '現在の獲得率・反応速度・XP・実績バッジの記録をJSONファイルとして保存します',
+  'settings.data.export.action': 'JSON出力',
+  'settings.data.importSlot.title': 'プロフィール管理 & JSONバックアップ復元（インポート）',
+  'settings.data.importSlot.desc':
+    '家族で使える複数プロフィール切替とバックアップからの復元機能は次期アップデートで追加予定です',
+  'settings.data.reset.title': '戦績・進行データの初期化',
+  'settings.data.reset.desc':
+    '現在のプロフィールの獲得率・反応速度・XP・実績バッジ・獲得歌人記録をすべてリセットします（スキンや表示設定は維持されます）',
+  'settings.data.reset.action': 'データを初期化する',
 
   // Play Arena View
   'play.hud.remainField': '残り場札',
@@ -174,6 +255,7 @@ export const jaDictionary = {
   'stats.caption': '札ごと・決まり字数ごとの獲得率、お手付き、反応速度を可視化します',
   'stats.trainWeak': '苦手札で特訓する',
   'stats.trainWeakToast': '苦手札特訓モードでスタート！',
+  'stats.openDataSettings': 'データ管理（設定）',
   'stats.exportJson': 'JSON出力',
   'stats.exportJsonToast': 'スタッツJSONを書き出しました',
   'stats.reset': '初期化',
@@ -216,7 +298,8 @@ export const jaDictionary = {
 
   // Zukan View
   'zukan.heading': '現代風・歌人名鑑（全100首コレクション）',
-  'zukan.progress': '獲得済み歌人：{collected} / 100首（描き下ろしイラスト：{artCount}名）— カードをタップして詳細・決め台詞を見る',
+  'zukan.progress':
+    '獲得済み歌人：{collected} / 100首（描き下ろしイラスト：{artCount}名）— カードをタップして詳細・決め台詞を見る',
   'zukan.searchPlaceholder': '歌人・二つ名・句で検索...',
   'zukan.rarity.all': 'すべて表示',
   'zukan.rarity.art': '★イラスト実装済み ({count}名)',
@@ -251,13 +334,15 @@ export const jaDictionary = {
   'modal.poem.quoteLabel': '決め台詞',
   'modal.poem.meaningLabel': 'やさしい意味',
   'modal.poem.statsNone': '戦績：まだ対戦で獲得していません',
-  'modal.poem.statsSummary': '戦績（絆Lv.{bondLv}）：出題{seen}回 / 獲得{taken}回（{acc}%） / お手付き{otetsuki}回 / 平均{avgSpeed}',
+  'modal.poem.statsSummary':
+    '戦績（絆Lv.{bondLv}）：出題{seen}回 / 獲得{taken}回（{acc}%） / お手付き{otetsuki}回 / 平均{avgSpeed}',
   'modal.poem.speak': '歌を読み上げる',
   'modal.poem.setPartner': '推し歌人にする',
   'modal.poem.setPartnerToast': '{author}を「推し歌人」に設定しました！',
 
   'modal.reset.title': 'スタッツを初期化しますか？',
-  'modal.reset.desc': 'これまでの獲得率・反応速度・XP・実績バッジ・獲得歌人コレクションがすべてリセットされます。',
+  'modal.reset.desc':
+    'これまでの獲得率・反応速度・XP・実績バッジ・獲得歌人コレクションがすべてリセットされます。',
   'modal.reset.cancel': 'キャンセル',
   'modal.reset.confirm': '初期化する',
 } as const;

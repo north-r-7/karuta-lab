@@ -1,4 +1,4 @@
-import { Crown, Layers, Palette, Play, Sparkles } from 'lucide-react';
+import { Flag, Layers, Play, SlidersHorizontal, Sparkles } from 'lucide-react';
 import {
   BADGES,
   FEATURED_POEMS,
@@ -9,32 +9,27 @@ import {
   OPPONENT_MODES,
   resolveAssetUrl,
   SET_MODES,
-  SKINS,
-  TEMPO_IDS,
 } from '../data/poems';
 import { getMaxKaraCount } from '../domain/deckBuilder';
 import { computeGlobalAvgMs, getCollectedCount, getRankInfo } from '../domain/progression';
 import { useTranslation } from '../i18n';
-import { PoetCard } from '../components/PoetCard';
-import type { ProfileData, ProfileSettings, SkinId } from '../types/models';
+import type { ProfileData, ProfileSettings } from '../types/models';
 
 interface HomeViewProps {
   profile: ProfileData;
   onUpdateSettings: (patch: Partial<ProfileSettings>) => void;
-  onApplySkin: (skinId: SkinId) => void;
-  onSelectPartner: (poemId: number) => void;
   onSpeakPartner: () => void;
   onOpenZukan: () => void;
+  onOpenSettings: () => void;
   onStartGame: () => void;
 }
 
 export function HomeView({
   profile,
   onUpdateSettings,
-  onApplySkin,
-  onSelectPartner,
   onSpeakPartner,
   onOpenZukan,
+  onOpenSettings,
   onStartGame,
 }: HomeViewProps) {
   const { t } = useTranslation();
@@ -52,15 +47,17 @@ export function HomeView({
       : null;
   const globalAvgMs = computeGlobalAvgMs(matchStats.perPoem);
   const maxKara = getMaxKaraCount(settings.cardCount);
+  const hasKimarijiAssist = settings.showKimariji || settings.showCardHint;
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-5 pb-8">
       {/* Partner Poet & Player Rank Banner */}
       <div className="surface rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3.5 min-w-0">
           <button
             type="button"
             onClick={onSpeakPartner}
+            aria-label={t('home.partnerVoiceTitle')}
             title={t('home.partnerVoiceTitle')}
             className="relative shrink-0 group"
           >
@@ -85,11 +82,18 @@ export function HomeView({
               <span className="text-xs font-extrabold">
                 {t('home.partnerLabel', { author: partner.author, epithet: partner.epithet })}
               </span>
-              <span className="text-[11px] font-bold text-muted">
-                {t(`rank.${rank.current.id}.title`)}
-              </span>
+              <button
+                type="button"
+                onClick={onOpenZukan}
+                className="text-[11px] font-extrabold text-accent hover:underline"
+              >
+                {t('home.partnerChange')}
+              </button>
             </div>
-            <p className="text-xs text-muted mt-1 line-clamp-1">「{partner.quote}」</p>
+            <div className="text-[11px] font-bold text-muted mt-0.5">
+              {t(`rank.${rank.current.id}.title`)}
+            </div>
+            <p className="text-xs text-muted mt-0.5 line-clamp-1">「{partner.quote}」</p>
             <div className="mt-2 flex items-center gap-2">
               <div className="w-36 sm:w-48 h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                 <div
@@ -106,26 +110,28 @@ export function HomeView({
           </div>
         </div>
 
-        <div className="flex items-center gap-4 sm:gap-5 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-gray-200/50 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-5 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-gray-200/50 shrink-0">
           <div className="text-center">
             <div className="text-[11px] text-muted font-semibold">{t('home.stat.collected')}</div>
-            <div className="text-lg font-extrabold text-amber-500">{collectedCount} / 100</div>
+            <div className="text-base sm:text-lg font-extrabold text-amber-500 whitespace-nowrap">
+              {collectedCount} / 100
+            </div>
           </div>
           <div className="text-center">
             <div className="text-[11px] text-muted font-semibold">{t('home.stat.accuracy')}</div>
-            <div className="text-lg font-extrabold text-accent">
+            <div className="text-base sm:text-lg font-extrabold text-accent whitespace-nowrap">
               {overallAcc !== null ? `${overallAcc}%` : '--%'}
             </div>
           </div>
           <div className="text-center">
             <div className="text-[11px] text-muted font-semibold">{t('home.stat.speed')}</div>
-            <div className="text-lg font-extrabold">
+            <div className="text-base sm:text-lg font-extrabold whitespace-nowrap">
               {globalAvgMs !== null ? `${(globalAvgMs / 1000).toFixed(2)}秒` : '--秒'}
             </div>
           </div>
           <div className="text-center">
             <div className="text-[11px] text-muted font-semibold">{t('home.stat.badges')}</div>
-            <div className="text-lg font-extrabold">
+            <div className="text-base sm:text-lg font-extrabold whitespace-nowrap">
               {progression.unlockedBadges.length} / {BADGES.length}
             </div>
           </div>
@@ -133,13 +139,13 @@ export function HomeView({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Game Rules & Difficulty */}
+        {/* Left: Match Rules & Opponent Selection */}
         <div className="lg:col-span-7 space-y-5">
-          {/* Card Count & Kara-fuda */}
+          {/* Card Count, Kara-fuda & Set Selection */}
           <div className="surface rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <h2 className="font-extrabold text-base flex items-center gap-2">
-                <Layers className="w-5 h-5 text-accent" />
+                <Layers aria-hidden="true" className="w-5 h-5 text-accent" />
                 {t('home.rules.heading')}
               </h2>
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-accent-soft text-accent">
@@ -162,6 +168,7 @@ export function HomeView({
                     <button
                       key={count}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => onUpdateSettings({ cardCount: count })}
                       className={`py-2 px-2 rounded-xl text-xs font-extrabold border transition ${
                         active
@@ -181,7 +188,7 @@ export function HomeView({
 
             {/* Kara-fuda */}
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
                 <span className="text-xs font-bold text-muted">{t('home.rules.karaLabel')}</span>
                 <span className="text-[11px] text-muted">
                   {maxKara === 0
@@ -198,6 +205,7 @@ export function HomeView({
                       key={kara}
                       type="button"
                       disabled={disabled}
+                      aria-pressed={active}
                       onClick={() => onUpdateSettings({ karaCount: kara })}
                       className={`py-2 px-2 rounded-xl text-xs font-extrabold border transition ${
                         disabled
@@ -229,8 +237,9 @@ export function HomeView({
                     <button
                       key={mode}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => onUpdateSettings({ setMode: mode })}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition ${
+                      className={`py-2 px-1.5 rounded-xl text-xs font-bold border whitespace-nowrap transition ${
                         active
                           ? 'btn-accent border-transparent shadow-sm'
                           : 'surface-alt hover:opacity-80'
@@ -250,12 +259,16 @@ export function HomeView({
                       <button
                         key={color}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => onUpdateSettings({ goshikiColor: color })}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 transition ${
                           active ? 'btn-accent border-transparent' : 'surface-alt'
                         }`}
                       >
-                        <span className={`w-3 h-3 rounded-full goshiki-${color}`} />
+                        <span
+                          aria-hidden="true"
+                          className={`w-3 h-3 rounded-full goshiki-${color}`}
+                        />
                         {t('home.goshikiOption', { color: t(`color.${color}`) })}
                       </button>
                     );
@@ -265,10 +278,10 @@ export function HomeView({
             </div>
           </div>
 
-          {/* Opponent, Tempo & Kids Assist */}
-          <div className="surface rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+          {/* Opponent Mode */}
+          <div className="surface rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
             <h2 className="font-extrabold text-base flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-accent" />
+              <Sparkles aria-hidden="true" className="w-5 h-5 text-accent" />
               {t('home.mode.heading')}
             </h2>
 
@@ -279,8 +292,9 @@ export function HomeView({
                   <button
                     key={opp}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onUpdateSettings({ opponentMode: opp })}
-                    className={`py-2 px-2 rounded-xl text-xs font-extrabold border transition ${
+                    className={`py-2.5 px-2 rounded-xl text-xs font-extrabold border transition ${
                       active
                         ? 'btn-accent border-transparent shadow-sm'
                         : 'surface-alt hover:opacity-80'
@@ -294,179 +308,91 @@ export function HomeView({
                 );
               })}
             </div>
-
-            {/* Reading Tempo */}
-            <div>
-              <div className="block text-xs font-bold text-muted mb-1.5">
-                {t('home.tempo.heading')}
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {TEMPO_IDS.map((tempo) => {
-                  const active = settings.tempoId === tempo;
-                  return (
-                    <button
-                      key={tempo}
-                      type="button"
-                      onClick={() => onUpdateSettings({ tempoId: tempo })}
-                      className={`py-1.5 px-2 rounded-xl text-xs font-bold border transition ${
-                        active
-                          ? 'btn-accent border-transparent shadow-sm'
-                          : 'surface-alt hover:opacity-80'
-                      }`}
-                    >
-                      {t(`home.tempo.${tempo}`)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <label className="surface-alt rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
-                <div>
-                  <div className="text-xs font-bold">{t('home.assist.hiragana.title')}</div>
-                  <div className="text-[11px] text-muted">{t('home.assist.hiragana.desc')}</div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.hiraganaOnly}
-                  onChange={(e) => onUpdateSettings({ hiraganaOnly: e.target.checked })}
-                  className="w-4 h-4 accent-emerald-600"
-                />
-              </label>
-
-              <label className="surface-alt rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
-                <div>
-                  <div className="text-xs font-bold">{t('home.assist.horizontal.title')}</div>
-                  <div className="text-[11px] text-muted">{t('home.assist.horizontal.desc')}</div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.horizontalText}
-                  onChange={(e) => onUpdateSettings({ horizontalText: e.target.checked })}
-                  className="w-4 h-4 accent-emerald-600"
-                />
-              </label>
-
-              <label className="surface-alt rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
-                <div>
-                  <div className="text-xs font-bold">{t('home.assist.kimariji.title')}</div>
-                  <div className="text-[11px] text-muted">{t('home.assist.kimariji.desc')}</div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.showKimariji}
-                  onChange={(e) => onUpdateSettings({ showKimariji: e.target.checked })}
-                  className="w-4 h-4 accent-emerald-600"
-                />
-              </label>
-
-              <label className="surface-alt rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
-                <div>
-                  <div className="text-xs font-bold">{t('home.assist.hint.title')}</div>
-                  <div className="text-[11px] text-muted">{t('home.assist.hint.desc')}</div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.showCardHint}
-                  onChange={(e) => onUpdateSettings({ showCardHint: e.target.checked })}
-                  className="w-4 h-4 accent-emerald-600"
-                />
-              </label>
-
-              <label className="surface-alt rounded-xl p-2.5 flex items-center justify-between cursor-pointer sm:col-span-2">
-                <div>
-                  <div className="text-xs font-bold">{t('home.assist.voice.title')}</div>
-                  <div className="text-[11px] text-muted">{t('home.assist.voice.desc')}</div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.voiceOn}
-                  onChange={(e) => onUpdateSettings({ voiceOn: e.target.checked })}
-                  className="w-4 h-4 accent-emerald-600"
-                />
-              </label>
-            </div>
           </div>
         </div>
 
-        {/* Right: Featured Poets & Skins */}
+        {/* Right: Start CTA, Environment Summary & Mission Slot */}
         <div className="lg:col-span-5 space-y-5">
-          {/* Featured Poets Selector */}
-          <div className="surface rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-extrabold text-base flex items-center gap-2">
-                <Crown className="w-5 h-5 text-amber-500" />
-                {t('home.gallery.heading')}
-              </h2>
-              <button
-                type="button"
-                onClick={onOpenZukan}
-                className="text-[11px] font-extrabold text-accent hover:underline"
-              >
-                {t('home.gallery.viewAll')}
-              </button>
-            </div>
-            <p className="text-[11px] text-muted -mt-1">{t('home.gallery.caption')}</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
-              {FEATURED_POEMS.map((poem) => (
-                <PoetCard
-                  key={poem.id}
-                  variant="showcase"
-                  poem={poem}
-                  selected={poem.id === settings.partnerPoemId}
-                  onSelect={onSelectPartner}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Skin Selector */}
-          <div className="surface rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
-            <h2 className="font-extrabold text-base flex items-center gap-2">
-              <Palette className="w-5 h-5 text-accent" />
-              {t('home.skin.heading')}
-            </h2>
-            <div className="grid grid-cols-2 gap-2.5">
-              {SKINS.map((sk) => {
-                const selected = sk.id === settings.skinId;
-                return (
-                  <button
-                    key={sk.id}
-                    type="button"
-                    onClick={() => onApplySkin(sk.id)}
-                    className={`text-left rounded-2xl p-3 border-2 transition ${
-                      selected
-                        ? 'border-accent bg-accent-soft shadow-sm'
-                        : 'surface-alt border-transparent hover:border-gray-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      {sk.swatch.map((colorHex) => (
-                        <span
-                          key={colorHex}
-                          className="w-4 h-4 rounded-full border border-black/15"
-                          style={{ background: colorHex }}
-                        />
-                      ))}
-                    </div>
-                    <div className="font-extrabold text-xs">{t(`skin.${sk.id}.name`)}</div>
-                    <div className="text-[10px] text-muted">{t(`skin.${sk.id}.desc`)}</div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Start Game CTA */}
           <button
             type="button"
             onClick={onStartGame}
             className="w-full py-4 rounded-2xl btn-accent font-extrabold text-lg shadow-lg flex items-center justify-center gap-2.5"
           >
-            <Play className="w-6 h-6 fill-current" />
+            <Play aria-hidden="true" className="w-6 h-6 fill-current" />
             {t('home.startGame')}
           </button>
+
+          {/* Current Environment & Learning Assist Summary */}
+          <div className="surface rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h2 className="font-extrabold text-sm flex items-center gap-2">
+                <SlidersHorizontal aria-hidden="true" className="w-4 h-4 text-accent" />
+                {t('home.envSummary.heading')}
+              </h2>
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="text-xs font-extrabold text-accent hover:underline"
+              >
+                {t('home.envSummary.openSettings')}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <span className="px-2.5 py-1 rounded-lg surface-alt text-[11px] font-bold">
+                {t('home.envSummary.skin', { skin: t(`skin.${settings.skinId}.name`) })}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg surface-alt text-[11px] font-bold">
+                {t('home.envSummary.tempo', { tempo: t(`home.tempo.${settings.tempoId}`) })}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg surface-alt text-[11px] font-bold">
+                {settings.voiceOn ? t('home.envSummary.voiceOn') : t('home.envSummary.voiceOff')}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg surface-alt text-[11px] font-bold">
+                {settings.hiraganaOnly
+                  ? t('home.envSummary.scriptHiragana')
+                  : t('home.envSummary.scriptKanji')}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg surface-alt text-[11px] font-bold">
+                {settings.horizontalText
+                  ? t('home.envSummary.dirHorizontal')
+                  : t('home.envSummary.dirVertical')}
+              </span>
+              <span
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                  hasKimarijiAssist ? 'bg-accent-soft text-accent' : 'surface-alt text-muted'
+                }`}
+              >
+                {hasKimarijiAssist
+                  ? t('home.envSummary.assistOn')
+                  : t('home.envSummary.assistOff')}
+              </span>
+            </div>
+          </div>
+
+          {/* Missions Slot (Phase 3 Placeholder) */}
+          <div className="surface rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-extrabold text-sm flex items-center gap-2">
+                <Flag aria-hidden="true" className="w-4 h-4 text-amber-500" />
+                {t('home.mission.heading')}
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-accent-soft text-accent">
+                {t('home.mission.comingSoonBadge')}
+              </span>
+            </div>
+            <p className="text-xs text-muted leading-relaxed">{t('home.mission.desc')}</p>
+            <div>
+              <button
+                type="button"
+                onClick={onOpenZukan}
+                className="text-xs font-extrabold text-accent hover:underline"
+              >
+                {t('home.mission.openZukan')}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
