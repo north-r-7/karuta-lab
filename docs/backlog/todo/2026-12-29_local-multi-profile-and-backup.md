@@ -5,7 +5,7 @@
 - 対象ブランチ:
 - 関連コミット: （ブランチ内のコミットのみ）
 - 関連タスク:
-  - [2026-12-29_react-ts-vite-foundation.md](../in-progress/2026-12-29_react-ts-vite-foundation.md)
+  - [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)
   - [2026-12-28_settings-section-and-skin-migration.md](./2026-12-28_settings-section-and-skin-migration.md)
   - [2026-12-29_tutorial-and-progressive-feature-unlock.md](./2026-12-29_tutorial-and-progressive-feature-unlock.md)
 
@@ -39,5 +39,5 @@
 ## 検証結果
 
 ## メモ・未解決事項
-- 先行タスク [2026-12-29_react-ts-vite-foundation.md](../in-progress/2026-12-29_react-ts-vite-foundation.md) で定義した `StorageRepository` の複数プロフィールスキーマの上に UI とインポート検証ロジックを実装する。
+- 先行タスク [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md) で定義した `StorageRepository` の複数プロフィールスキーマの上に UI とインポート検証ロジックを実装する。
 - **責務分担**: 新規プロフィール作成時の「初心者／経験者モード選択」および「キッズ向け初期プリセット（ひらがなON・ゆっくり・ヒントON）」の適用は後続の [2026-12-29_tutorial-and-progressive-feature-unlock.md](./2026-12-29_tutorial-and-progressive-feature-unlock.md) が担当する。本タスクではプロフィール作成UI（名前・アイコン）と、作成直後にオンボーディング処理を差し込めるフック（作成完了イベント等）までを用意し、それまでの新規プロフィールは既定設定で作成する。

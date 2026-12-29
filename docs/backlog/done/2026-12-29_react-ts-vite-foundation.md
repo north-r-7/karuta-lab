@@ -1,10 +1,11 @@
 # React (TypeScript) + Vite + Tailwind CSS への技術基盤移行と拡張アーキテクチャ整備
 
 - 作成日: 2026-12-29
-- 完了日: （doneのみ記入）
+- 完了日: 2026-12-29
 - 対象ブランチ: feature/react-ts-vite-foundation
 - 関連コミット:
   - `b9679e0` feat(foundation): migrate to React TypeScript Vite with v3 storage and Vitest
+  - `2f3821b` refactor(hooks): keep profile updater pure and record commit in backlog
 - 関連タスク:
   - [2026-12-28_settings-section-and-skin-migration.md](../todo/2026-12-28_settings-section-and-skin-migration.md)
   - [2026-12-29_local-multi-profile-and-backup.md](../todo/2026-12-29_local-multi-profile-and-backup.md)
@@ -113,3 +114,40 @@ ACTION_REQUIRED: YES
 - [x] 競技かるたロジック・計測・`poems.json` 整合性: 反応速度は `kimarijiPassedMs`（なければ `roundStartMs`）基準で、下限80msにクランプされる。`assistUsed` は `showKimariji` と `showCardHint` のみで判定し、対局中の切替も反映する。`matchStats` へは通常対局を全件計上する。
 - [x] `StorageRepository`・`v1/v2→v3` マイグレーション・空状態・エッジケース: アダプタ以外から `localStorage` に直接触れていない。読み書きは try/catch で保護され、プライベートモード時は InMemory にフォールバックする。マイグレーション時に旧キーを削除せず、`resetAllData` のみ v3/v2/v1 を全削除する。
 - [x] 4スキン（CSS変数）・`i18n`・レスポンシブ・縦書き／ひらがな表示: `t()` と `translate` 経由で文言を管理している。ネイティブ `<dialog>` の `Escape` 対応と `data-skin` 切替を確認した。視覚的な表示確認は今回行っておらず、バックログ記載の検証結果に依拠する。
+
+## レビュー結果（Claude / 2026-12-29 / 2f3821b）
+
+VERDICT: PASS
+ACTION_REQUIRED: NO
+
+### 概要
+- 確認ブランチ: feature/react-ts-vite-foundation
+- コミット: 2f3821b
+- 判定: VERDICT: PASS / ACTION_REQUIRED: NO
+- 判定理由: 前回（b9679e0）の Minor 2件はどちらも解消済み。`npm test` は17/17 パス、`npm run build` は警告なしで成功した。新たな指摘はない。
+
+---
+
+### 指摘事項一覧
+
+#### [Blocker]
+- なし
+
+#### [Major]
+- なし
+
+#### [Minor]
+- なし
+  - 前回指摘1（`useKarutaApp.ts` の updater 内副作用）: 対応済み。updater から `syncSettings` を除き、`updateActiveProfile` の戻り値の確定後 settings で呼ぶ形に変更されている。
+  - 前回指摘2（「関連コミット」未記入）: 対応済み。`b9679e0` が記入されている。`2f3821b` は done 移動時の最終コミットで追記する旨が記載されている。
+
+---
+
+### 検証チェックリスト（確認した観点）
+- [x] 受け入れ条件の充足: 前回確認から変更なし。差分は `useKarutaApp.ts` の5行とバックログ追記のみ。
+- [x] 前回指摘および Minor 指摘の解消・バックログ化確認: 2件とも解消済みで、`todo/` への引き継ぎは不要。
+- [x] ビルド・テスト整合性: `npm test` は17/17 パス。`npm run build` は成功し、gzip サイズは前回とほぼ同じ。
+- [x] ゲーム状態管理・タイマー／音声・Chart.js 破棄: 変更の影響なし。`syncSettings` は同じ settings 値で呼ばれ、`assistUsed` の判定にも退行はない。
+- [x] 競技かるたロジック・計測・`poems.json` 整合性: 変更なし。
+- [x] `StorageRepository`・マイグレーション・空状態: 変更なし。保存は従来どおり repository 経由。
+- [x] 4スキン・`i18n`・レスポンシブ: 変更なし。
