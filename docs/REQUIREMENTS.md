@@ -153,7 +153,7 @@ flowchart LR
 | フェーズ | 順序 | バックログタスク | 主な内容・狙い |
 | :--- | :---: | :--- | :--- |
 | **Phase 0: 技術基盤移行** | 1 | [2026-12-29_react-ts-vite-foundation.md](./backlog/done/2026-12-29_react-ts-vite-foundation.md) | React(TS)+Vite+Tailwind+Vitest移行、CDN脱却、`assets/`外部化、`StorageRepository`（v2→v3マイグレーション＆複数プロフィールスキーマ）、`i18n`土台、GitHub Actions Pages配信 |
-| **Phase 1: UX基盤 & 入口整備** | 2 | [2026-12-28_settings-section-and-skin-migration.md](./backlog/in-progress/2026-12-28_settings-section-and-skin-migration.md) | 4タブ＋右上「設定」ギア構造の確立、スキン・アシスト・データ管理の設定画面集約、ホーム画面スリム化 |
+| **Phase 1: UX基盤 & 入口整備** | 2 | [2026-12-28_settings-section-and-skin-migration.md](./backlog/done/2026-12-28_settings-section-and-skin-migration.md) | 4タブ＋右上「設定」ギア構造の確立、スキン・アシスト・データ管理の設定画面集約、ホーム画面スリム化 |
 | **Phase 1: UX基盤 & 入口整備** | 3 | [2026-12-29_local-multi-profile-and-backup.md](./backlog/todo/2026-12-29_local-multi-profile-and-backup.md) | 親子共用プロフィール切替UI（最大5枠）＋ JSONバックアップ出力・インポート復元機能 |
 | **Phase 1: UX基盤 & 入口整備** | 4 | [2026-12-28_mobile-responsive-ui.md](./backlog/todo/2026-12-28_mobile-responsive-ui.md) | モバイル下部ボトムナビ、スマホ幅での場札グリッド（5〜100枚×縦横）・グラフ・モーダルの完全レスポンシブ最適化 |
 | **Phase 1: UX基盤 & 入口整備** | 5 | [2026-12-29_tutorial-and-progressive-feature-unlock.md](./backlog/todo/2026-12-29_tutorial-and-progressive-feature-unlock.md) | 初回「初心者（5枚チュートリアル＆対局難易度段階解放）／経験者（全解放）」選択＆アンロック導線 |

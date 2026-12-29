@@ -6,7 +6,7 @@
 - 関連コミット: （ブランチ内のコミットのみ）
 - 関連タスク:
   - [2026-12-28_missing-poet-character-illustrations.md](./2026-12-28_missing-poet-character-illustrations.md)
-  - [2026-12-28_settings-section-and-skin-migration.md](../in-progress/2026-12-28_settings-section-and-skin-migration.md)
+  - [2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)
   - [2026-12-28_gacha-and-cosmetic-collection-system.md](./2026-12-28_gacha-and-cosmetic-collection-system.md)
 
 ## 背景

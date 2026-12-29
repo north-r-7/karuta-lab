@@ -1,10 +1,11 @@
 # 設定セクションの新設とスキン・環境設定の集約
 
 - 作成日: 2026-12-28
-- 完了日: （doneのみ記入）
+- 完了日: 2026-12-30
 - 対象ブランチ: feature/settings-section-and-skin-migration
 - 関連コミット:
   - `9fadd5a` feat(settings): add settings view and reorganize 4-tab navigation
+  - `f4a476a` docs(backlog): record implementation commit hash
 - 関連タスク:
   - [2026-12-28_mobile-responsive-ui.md](../todo/2026-12-28_mobile-responsive-ui.md)
   - [2026-12-28_competitive-karuta-recitation-audio.md](../todo/2026-12-28_competitive-karuta-recitation-audio.md)
@@ -57,7 +58,42 @@
 
 ## メモ・未解決事項
 - **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**:
-  - 先行タスク [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md) 完了後に React + TypeScript 基盤上で実装する（ビルド検証は `npm run build`）。
+  - 先行タスク [2026-12-29_react-ts-vite-foundation.md](./2026-12-29_react-ts-vite-foundation.md) 完了後に React + TypeScript 基盤上で実装する（ビルド検証は `npm run build`）。
   - ナビゲーション再編（4タブ＋設定ギア、常設「対戦」タブ廃止、専用アリーナ画面）は上記「仕様・方針」に反映済み。
 - **カットイン演出 ON/OFF（任意追加候補）**: 競技かるた向けの高速周回プレイをしたいユーザー向けに、将来「歌人カットイン演出の簡易化／OFF」を設定画面に追加する余地もある（オーナー合意のもと本タスクでは既存項目の移設に集中しスコープ外とした）。
 - **推し歌人ギャラリーの扱い**: オーナー合意のもと、ホーム画面のスリム化を優先し、8名ギャラリーは歌人名鑑（`ZukanView`）に集約、ホーム上部の推し歌人バナーから名鑑へ遷移して変更できる導線とした。
+
+VERDICT: PASS
+ACTION_REQUIRED: NO
+
+## レビュー結果（Claude / 2026-12-30 / f4a476a）
+
+### 概要
+- 確認ブランチ: feature/settings-section-and-skin-migration
+- コミット: f4a476a
+- 判定: VERDICT: PASS / ACTION_REQUIRED: NO
+- 判定理由: 受け入れ条件7項目すべてが実装・検証済み。`npm test`（5スイート・19テスト）と `npm run build` はエラー・警告なしで成功。Blocker / Major / Minor の指摘なし。
+
+---
+
+### 指摘事項一覧
+
+#### [Blocker]
+- なし
+
+#### [Major]
+- なし
+
+#### [Minor]
+- なし
+
+---
+
+### 検証チェックリスト（確認した観点）
+- [x] 受け入れ条件の充足: 4タブ化（常設「対戦」タブ廃止）、ギア設定導線、スキン移設、設定項目の永続化、アリーナ遷移、ホームの整理、SPEC.md 更新を確認
+- [x] 前回指摘および Minor 指摘の解消・バックログ化確認: 前回レビューなし、未解消 Minor なし
+- [x] ビルド・テスト整合性（`npm test` / `npm run build`・外部CDN非依存）の確認（初回ロード gzip 約134KB）
+- [x] ゲーム状態管理・タイマー／音声・Chart.js リソース破棄の確認: タブ切替・設定を開く際に `abortGame()` で対局を中断。StatsView は従来どおり遅延ロード
+- [x] 競技かるたロジック・計測・`poems.json` 整合性の確認: 本差分でのロジック変更なし
+- [x] `StorageRepository`・`v1/v2→v3` マイグレーション・空状態・エッジケースの確認: 設定は `updateSettings` / `StorageRepository` 経由で永続化。`settingsPersistence.test.ts` で再読込・後方互換を検証
+- [x] 4スキン（CSS変数）・`i18n`・レスポンシブ・縦書き／ひらがな表示の確認: 文言は `t()` 経由、`fieldset/legend`・`label` 紐付け・`aria-pressed`・focus-visible を確認。Tailwind v4 のため `bg-rose-500/8` は有効
