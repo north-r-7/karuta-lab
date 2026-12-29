@@ -1,7 +1,7 @@
 # AGENTS.md - 百人一首 KARUTA LAB 開発ガイドライン
 
 > **【レビュアー（Claude）として起動された場合】**
-> あなたは原則「読み取り専用」のゲートキーパーです。プロダクトコード（`src/`, `data/`, `assets/`, `scripts/`, `index.html` 等）、仕様書（`docs/SPEC.md`）、設定ファイルはいかなる場合も編集・作成・削除してはなりません。
+> あなたは原則「読み取り専用」のゲートキーパーです。プロダクトコード（`src/`, `data/`, `public/`, `index.html`, `package.json`, `vite.config.ts` 等）、仕様書（`docs/SPEC.md`, `docs/REQUIREMENTS.md`）、設定ファイルはいかなる場合も編集・作成・削除してはなりません。
 > ただし、`docs/review-prompt.md` の指示に従い、**レビュー対象タスクのバックログファイル（`docs/backlog/in-progress/` 等）の末尾にレビュー結果を直接追記（`edit_file`）することのみ許可（必須化）**されています。
 > 本ファイルの「2〜3」の節（実装者向けルール）はすべて無視し、`docs/review-prompt.md` の指示にのみ従ってください。
 
@@ -10,9 +10,10 @@
 ## 1. プロダクト概要と構成方針
 - プロダクト名: 百人一首 KARUTA LAB
 - コンセプト: 親子で楽しくステップアップしながら遊べ、競技かるたの練習・スタッツ分析まで対応するブラウザ完結型の百人一首ゲーム
-- ビルド構成:
-  - ソース編集対象: `src/karuta_lab.template.html`、`data/poems.json`、`assets/poets/`
-  - 配信用成果物: `index.html`（`scripts/build.py` で生成。直接編集せず、必ずテンプレートやデータを修正して再ビルドする）
+- 技術・ビルド構成（React + TypeScript + Vite + Tailwind CSS + Vitest）:
+  - ソース編集対象: `src/`（コンポーネント・ドメインエンジン・`StorageRepository`・`i18n`・スタイル）、`data/poems.json`、`public/assets/poets/`、`index.html`（Vite エントリ HTML）
+  - テスト & 本番ビルド: `npm test`（Vitest ユニットテスト）、`npm run build`（TypeScript 型チェック `tsc -b` ＋ Vite 本番ビルド → `dist/` 生成。GitHub Actions `.github/workflows/deploy.yml` により GitHub Pages へ自動配信）
+  - 永続化原則: UI コンポーネントからの `localStorage` 直アクセスは行わず、必ず `StorageRepository` 抽象層（`karuta_lab_state_v3` 複数プロフィールスキーマ）を経由する
 - 仕様書（現行 As-Is）: `docs/SPEC.md`
 - 要件定義・拡張方針・ロードマップ（To-Be / Non-Goals）: `docs/REQUIREMENTS.md`
 
@@ -31,7 +32,7 @@
 ---
 
 ## 3. ビルド・品質担保・完了条件（コミット・レビュー・タスク完了ルール）
-1. `src/`・`data/`・`assets/` を変更した場合は `python3 scripts/build.py`（Windows では `python scripts/build.py`）を実行し、`index.html` を最新化する
+1. `src/`・`data/`・`public/`・`index.html` 等を変更した場合は `npm test`（Vitest）および `npm run build`（TypeScript 型チェック＋Vite 本番ビルド）を実行し、エラー・警告なくすべてパスすることを確認する
 2. 変更箇所および主要フローをブラウザ上で確認し、コンソールエラーや表示崩れがないことを検証する
 3. 仕様変更を伴う場合は `docs/SPEC.md` を最新化する
 4. 上記の検証がすべてパスしたら、対象バックログタスク（`docs/backlog/in-progress/` 配下）の受け入れ条件をチェックし、検証結果（再レビュー対応時は対応内容）を追記する。**この段階ではまだ `docs/backlog/done/` へは移動しない**

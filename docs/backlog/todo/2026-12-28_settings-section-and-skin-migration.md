@@ -46,7 +46,7 @@
 
 ## メモ・未解決事項
 - **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**:
-  - 先行タスク [2026-12-29_react-ts-vite-foundation.md](./2026-12-29_react-ts-vite-foundation.md) 完了後に React + TypeScript 基盤上で実装する（ビルド検証は `npm run build`）。
+  - 先行タスク [2026-12-29_react-ts-vite-foundation.md](../in-progress/2026-12-29_react-ts-vite-foundation.md) 完了後に React + TypeScript 基盤上で実装する（ビルド検証は `npm run build`）。
   - ナビゲーション再編（4タブ＋設定ギア、常設「対戦」タブ廃止、専用アリーナ画面）は上記「仕様・方針」に反映済み。
 - **カットイン演出 ON/OFF（任意追加候補）**: 競技かるた向けの高速周回プレイをしたいユーザー向けに、将来「歌人カットイン演出の簡易化／OFF」を設定画面に追加する余地もある。
 - **推し歌人ギャラリーの扱い**: ホーム画面をさらにスリムにする場合、右側の「現代風・詠み人ギャラリー」は歌人名鑑（`view-zukan`）に任せ、ホームは推し歌人バナーのみにする案も検討余地あり。
