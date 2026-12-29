@@ -141,12 +141,15 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
           ...patch,
         };
         merged.karaCount = sanitizeKaraCount(merged.cardCount, merged.karaCount);
-        engineRef.current?.syncSettings(merged);
         return {
           ...prof,
           settings: merged,
         };
       });
+      const updatedProfile = nextState.profiles[nextState.activeProfileId];
+      if (updatedProfile) {
+        engineRef.current?.syncSettings(updatedProfile.settings);
+      }
       setAppState(nextState);
     },
     [repository],

@@ -3,7 +3,8 @@
 - 作成日: 2026-12-29
 - 完了日: （doneのみ記入）
 - 対象ブランチ: feature/react-ts-vite-foundation
-- 関連コミット: （ブランチ内のコミットのみ）
+- 関連コミット:
+  - `b9679e0` feat(foundation): migrate to React TypeScript Vite with v3 storage and Vitest
 - 関連タスク:
   - [2026-12-28_settings-section-and-skin-migration.md](../todo/2026-12-28_settings-section-and-skin-migration.md)
   - [2026-12-29_local-multi-profile-and-backup.md](../todo/2026-12-29_local-multi-profile-and-backup.md)
@@ -62,7 +63,53 @@
   - [x] **スタッツ分析ラボ**: 6 KPI カード（0件時の `--%` / `--秒` ゼロ除算防止含む）、Chart.js 2グラフ（決まり字数別・直近15対局トレンド、スキン連動配色＆アンマウント時 `destroy()`）、実績バッジ10種一覧、全100首詳細テーブル（検索・決まり字/苦手/プレイ済みフィルタ・4種ソート・評価 S〜C）、苦手札特訓起動、JSON 出力、スタッツ初期化確認モーダル
   - [x] **歌人名鑑 & 詳細モーダル**: 全100首一覧（イラスト実装8名優先ソート、`<img loading="lazy">` 遅延読み込み、獲得済み `絆Lv.1〜10` 表示）、検索＋4種セレクトフィルタ、歌人・和歌詳細モーダル（ネイティブ `<dialog>` による `Escape` キー・背景クリック・閉じるボタンでのクローズ、和歌読み上げ、推し歌人設定）
   - [x] **`v2/v1 → v3` マイグレーション**: 実ブラウザ `localStorage` に `karuta_lab_state_v2` を投入してリロードし、`karuta_lab_state_v3`（デフォルトプロフィール）へ全項目欠損なく移行されること、および旧 `karuta_lab_state_v2` キーがロールバック用に非破壊保持されることを確認
+- **2026-12-29 レビュー指摘（`b9679e0`）の `[Minor]` 2件への対応**:
+  1. `src/hooks/useKarutaApp.ts`: `repository.updateActiveProfile` の `updater` コールバックを純粋関数とし、`updateActiveProfile` の戻り値から確定後のアクティブプロフィールの `settings` を取得して `engineRef.current?.syncSettings(...)` を呼ぶよう修正。
+  2. バックログヘッダーの「関連コミット」欄にブランチ内コミット（`b9679e0`）を記入（再レビューで `ACTION_REQUIRED: NO` 確認後に `done/` 移動時の最終コミットで本修正コミットも追記予定）。
+  - 修正後に `npm test`（17/17 パス）および `npm run build`（警告・エラーなし）を再検証済み。
 
 ## メモ・未解決事項
 - 本タスクでは「既存機能の完全移植＋拡張土台・自動テスト整備」に集中し、ナビゲーションの4タブ＋設定ギア再編やプロフィール切替UIなどの画面仕様変更は後続の Phase 1 各タスクで行う（レビュー差分の見通しを良くするため）。
 - 旧 `src/karuta_lab.template.html`・`scripts/build.py`・ルート直置き生成物 `index.html`（Vite のエントリ `index.html` に置き換わる）の整理手順も本タスク内で完結させる。
+
+
+## レビュー結果（Claude / 2026-12-29 / b9679e0）
+
+VERDICT: PASS
+ACTION_REQUIRED: YES
+
+### 概要
+- 確認ブランチ: feature/react-ts-vite-foundation
+- コミット: b9679e0
+- 判定: VERDICT: PASS / ACTION_REQUIRED: YES
+- 判定理由: `npm test`（4スイート・17テスト）と `npm run build` が成功した。Blocker と Major は0件。`localStorage` は `StorageRepository` に閉じ込められている。タイマーの解放も問題ない。外部CDNへの参照と `dangerouslySetInnerHTML` は見つからなかった。未対応の Minor が2件あるため ACTION_REQUIRED: YES とする。
+
+---
+
+### 指摘事項一覧
+
+#### [Blocker]
+- なし
+
+#### [Major]
+- なし
+
+#### [Minor]
+- ファイル:行番号: `src/hooks/useKarutaApp.ts:138-149`
+  - 理由: `repository.updateActiveProfile` の updater 関数内で `engineRef.current?.syncSettings(merged)` という副作用を実行している。updater は純粋関数であるべきで、将来 updater が再実行される実装（再試行や StrictMode 的な二重呼び出し）になると、副作用も重複する。現状の `syncSettings` は冪等なので動作には影響しない。
+  - 改善案: `updateActiveProfile` の戻り値から確定後の settings を取得し、その後に `syncSettings` を呼ぶ。
+  - 状態: 未対応（要修正または `docs/backlog/todo/` への起票が必要）
+- ファイル:行番号: `docs/backlog/in-progress/2026-12-29_react-ts-vite-foundation.md:6`
+  - 理由: 「関連コミット」欄がプレースホルダ（`（ブランチ内のコミットのみ）`）のまま。AGENTS.md §3-7 により、完了時に実コミットハッシュ（b9679e0）を記入する必要がある。
+  - 状態: 未対応（done 移動時に記入が必要）
+
+---
+
+### 検証チェックリスト（確認した観点）
+- [x] 受け入れ条件の充足: 7項目とも実装と検証記録を確認した。ブラウザ実機の再確認は今回行っていない。バックログ記載のヘッドレス Edge 検証結果を信頼した。
+- [x] 前回指摘および Minor 指摘の解消・バックログ化確認: 前回レビューの指摘はなし。今回の Minor 2件は未対応。
+- [x] ビルド・テスト整合性: `npm test` は17/17 パス、`npm run build` は警告なしで成功した。生成物は `index.html` 0.53kB、CSS 8.53kB gzip、JS 119.97kB gzip、遅延チャンク `StatsView` 69.85kB gzip。`.github/workflows/deploy.yml` は `npm ci`、`npm test`、`npm run build`、Pages 配信の順になっている。
+- [x] ゲーム状態管理・タイマー／音声・Chart.js 破棄: `MatchSessionEngine` は `stopTimers()` で interval と timeout の両方を解放している。`abortGame`、`dispose`、`finishGame` で音声を停止している。`roundDone` ガードにより二重加算を防いでいる。Chart.js の `destroy()` は `StatsCharts.tsx` を grep で確認していないため、バックログ記載の検証結果を信頼した。
+- [x] 競技かるたロジック・計測・`poems.json` 整合性: 反応速度は `kimarijiPassedMs`（なければ `roundStartMs`）基準で、下限80msにクランプされる。`assistUsed` は `showKimariji` と `showCardHint` のみで判定し、対局中の切替も反映する。`matchStats` へは通常対局を全件計上する。
+- [x] `StorageRepository`・`v1/v2→v3` マイグレーション・空状態・エッジケース: アダプタ以外から `localStorage` に直接触れていない。読み書きは try/catch で保護され、プライベートモード時は InMemory にフォールバックする。マイグレーション時に旧キーを削除せず、`resetAllData` のみ v3/v2/v1 を全削除する。
+- [x] 4スキン（CSS変数）・`i18n`・レスポンシブ・縦書き／ひらがな表示: `t()` と `translate` 経由で文言を管理している。ネイティブ `<dialog>` の `Escape` 対応と `data-skin` 切替を確認した。視覚的な表示確認は今回行っておらず、バックログ記載の検証結果に依拠する。
