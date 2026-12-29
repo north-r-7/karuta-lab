@@ -22,9 +22,11 @@
 - [ ] プレイ画面において、縦書き／横書き・ひらがな表示切替や場札枚数変更時でも札が正しく表示され、誤タップしにくいこと
 - [ ] 4スキンすべてでコントラストや枠線・ボタンの崩れがないこと
 - [ ] デスクトップ／タブレット幅の既存レイアウトに悪影響（回帰）がないこと
-- [ ] `scripts/build.py` で `index.html` を再ビルドし、コンソールエラーがないこと
+- [ ] `npm run build`（型チェック＋Vite 本番ビルド）がエラーなく成功し、コンソールエラーがないこと
 
 ## 検証結果
 
 ## メモ・未解決事項
-- 実機（iOS Safari / Android Chrome）特有の挙動（アドレスバーによる `100vh` ズレ、セーフエリア、縦書き `writing-mode: vertical-rl` の描画差など）も着手時に確認する。
+- **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**:
+  - React + TypeScript + Vite 基盤（[2026-12-29_react-ts-vite-foundation.md](./2026-12-29_react-ts-vite-foundation.md)）および設定分離（[2026-12-28_settings-section-and-skin-migration.md](./2026-12-28_settings-section-and-skin-migration.md)）と連動し、モバイル幅では **主要4タブ（ホーム / 練習 / スタッツ / 歌人名鑑）を下部固定ボトムナビ（セーフエリア対応）＋ ヘッダー右上にプロフィール切替・音量・設定ギアアイコン** とし、対局・練習プレイ中は専用アリーナ画面に集中表示する構成とする。
+- 実機（iOS Safari / Android Chrome）特有の挙動（アドレスバーによる `100dvh` 制御、セーフエリア、縦書き `writing-mode: vertical-rl` の描画差など）も着手時に確認する。
