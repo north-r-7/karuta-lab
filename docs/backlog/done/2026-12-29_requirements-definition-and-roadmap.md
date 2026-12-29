@@ -1,13 +1,14 @@
 # 要件定義書（REQUIREMENTS.md）の策定とバックログ整合
 
 - 作成日: 2026-12-29
-- 完了日: （doneのみ記入）
+- 完了日: 2026-12-29
 - 対象ブランチ: docs/requirements-definition-and-roadmap
 - 関連コミット: （ブランチ内のコミットのみ）
   - `2bc4caf` docs: define product requirements, architecture roadmap, and backlog updates
   - `6a565f9` docs(backlog): align backlog tasks with requirements definition
   - `b6218f0` docs(backlog): track requirements definition task with remaining action items
   - `2c515a6` docs(requirements): resolve review items 6-14 and sync backlog tasks
+  - `2420148` docs(requirements): resolve minor review items on unlock priority and assistUsed
 
 ## 背景
 本格的な機能拡張に先立ち、現行仕様（As-Is: `docs/SPEC.md`）と目指す姿（To-Be）・拡張アーキテクチャ方針・Non-Goals・ロードマップを `docs/REQUIREMENTS.md` として正式定義し、既存バックログ全16タスクをその方針に整合させる。
@@ -23,7 +24,7 @@
 - [x] バックログ内の REQUIREMENTS.md との矛盾（下記レビュー指摘 1〜5）が解消されていること
 - [x] 下記「残対応事項」の要件決定事項（6〜9）が REQUIREMENTS.md（および関連バックログ）に反映されていること
 - [x] 下記「残対応事項」の Minor 事項（10〜14 および audio タスク旧記述）がすべて反映済みであること
-- [ ] `docs/review-prompt.md` に基づく Claude レビューで `VERDICT: PASS` かつ `ACTION_REQUIRED: NO` であること
+- [x] `docs/review-prompt.md` に基づく Claude レビューで `VERDICT: PASS` かつ `ACTION_REQUIRED: NO` であること
 
 ## 検証結果
 - 2026-12-29 要件定義レビューを実施し、14件の指摘を抽出。
@@ -117,3 +118,41 @@ ACTION_REQUIRED: YES
 - [x] 競技かるたロジック・計測・`poems.json` 整合性の確認: コード変更なしのため対象外。SPEC.md の CPU 遅延値・空札 1500ms・保存キーは前回確認済みでこのコミットでの変更なし。
 - [x] `localStorage` 後方互換・空状態・エッジケースの確認: v2/v1→v3 対応表で `verticalText`→`horizontalText` 反転、`partnerPoemId` / `tempoId` の未定義デフォルト、旧キー保持（全初期化時のみ全削除）、`history` 既存レコードの `assistUsed` 未定義許容を確認した。
 - [x] 4スキン（CSS変数）・レスポンシブ・縦書き／ひらがな表示の確認: コード変更なし。非機能要件 §2.6 に 360px〜・`cyber` 含むコントラスト方針が定義されていることを確認した。
+
+## レビュー結果（Claude / 2026-12-29 / 2420148）
+
+VERDICT: PASS
+ACTION_REQUIRED: NO
+
+### 概要
+- 確認ブランチ: docs/requirements-definition-and-roadmap
+- コミット: 2420148
+- 判定: VERDICT: PASS / ACTION_REQUIRED: NO
+- 判定理由: 前回（`2c515a6`）の [Minor] 3 件がすべて修正されており、新規指摘はありません。`docs/` 配下の相対リンク切れも 0 件です。
+
+---
+
+### 指摘事項一覧
+
+#### [Blocker]
+- なし
+
+#### [Major]
+- なし
+
+#### [Minor]
+- なし
+  - 前回 [Minor] 1（`docs/backlog/todo/2026-12-29_local-multi-profile-and-backup.md:20` の領域帰属）: `settings`（全解放フラグ `allUnlocked` 等）と `progression`（`unlockStep` / `onboardingDone` 等）に修正済みで、REQUIREMENTS §2.3 の対応表と一致。対応済み。
+  - 前回 [Minor] 2（`docs/REQUIREMENTS.md:86,89` の全解放の二重管理）: `allUnlocked === true` ならば `unlockStep` の値に関わらず全解放、`false` のときのみ `unlockStep` で段階解放、という優先ルールを §2.3 に明記済み。tutorial タスクの仕様・受け入れ条件・マイグレーション記述（`totalGames > 0` → `allUnlocked = true`）も同じ内容に揃っている。`unlockStep` の新規初期値も `1` に統一済み。対応済み。
+  - 前回 [Minor] 3（`assistUsed` の曖昧さと §2.1 の Vitest 表記）: 「当該対局中に `showKimariji` または `showCardHint` が一度でも ON なら `true`、終始両方 OFF なら `false`。`hiraganaOnly`・`horizontalText` は含めない」と §2.3・Phase 0 タスク・tutorial タスクで同一に定義済み。§2.1 冒頭も `+ Vitest` に修正済み。対応済み。
+
+---
+
+### 検証チェックリスト（確認した観点）
+- [x] 受け入れ条件の充足: 本タスクの受け入れ条件のうち、最後の 1 件（Claude レビュー PASS かつ ACTION_REQUIRED: NO）が本レビューで満たされる。ほかの 5 件はチェック済みで、反映内容を実ファイルで確認した。
+- [x] 前回指摘および Minor 指摘の解消・バックログ化確認: 前回 [Minor] 3 件の解消を上記のとおり実ファイルで確認した。未解消の [Minor] はなく、引き継ぎが必要な項目もない。
+- [x] ビルド整合性・`index.html` の最新化確認: 本ブランチはドキュメントのみの変更で、`src/`・`data/`・`assets/` の差分はなく対象外。
+- [x] ゲーム状態管理・タイマー／音声・Chart.js リソース破棄の確認: コード変更なしのため対象外。
+- [x] 競技かるたロジック・計測・`poems.json` 整合性の確認: コード変更なしのため対象外。
+- [x] `localStorage` 後方互換・空状態・エッジケースの確認: 旧データからの移行時の `allUnlocked` / `onboardingDone` の初期値、`unlockStep: 1` の既定値、`assistUsed` の未定義許容に矛盾がないことを確認した。
+- [x] 4スキン（CSS変数）・レスポンシブ・縦書き／ひらがな表示の確認: コード変更なし。非機能要件 §2.6 の方針に変更なし。
