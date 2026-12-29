@@ -1,0 +1,125 @@
+import { lazy, Suspense } from 'react';
+import { Header } from './components/Header';
+import { PoemDetailModal } from './components/PoemDetailModal';
+import { ResetConfirmModal } from './components/ResetConfirmModal';
+import { ResultModal } from './components/ResultModal';
+import { getPoemById } from './data/poems';
+import { useKarutaApp } from './hooks/useKarutaApp';
+import { I18nContext, useCreateI18nValue } from './i18n';
+import { HomeView } from './views/HomeView';
+import { PlayArenaView } from './views/PlayArenaView';
+import { ZukanView } from './views/ZukanView';
+
+const StatsView = lazy(() => import('./views/StatsView'));
+
+export function App() {
+  const app = useKarutaApp();
+  const i18nValue = useCreateI18nValue(app.activeProfile.settings.lang);
+
+  return (
+    <I18nContext.Provider value={i18nValue}>
+      <Header
+        activeTab={app.tab}
+        soundOn={app.activeProfile.settings.soundOn}
+        onSelectTab={app.switchTab}
+        onToggleSound={app.toggleSound}
+      />
+
+      <main className="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
+        {app.tab === 'home' && (
+          <HomeView
+            profile={app.activeProfile}
+            onUpdateSettings={app.updateSettings}
+            onApplySkin={app.applySkin}
+            onSelectPartner={(id) => app.selectPartnerPoet(id, false)}
+            onSpeakPartner={app.speakPartnerQuote}
+            onOpenZukan={() => app.switchTab('zukan')}
+            onStartGame={app.startGameFromHome}
+          />
+        )}
+
+        {app.tab === 'play' && (
+          <PlayArenaView
+            settings={app.activeProfile.settings}
+            snapshot={app.matchSnapshot}
+            onCardTap={app.handleCardTap}
+            onReread={app.handleReread}
+            onKaraPass={app.handleKaraPass}
+            onToggleHint={app.togglePlayHint}
+            onQuit={app.quitPlayToHome}
+          />
+        )}
+
+        {app.tab === 'stats' && (
+          <Suspense
+            fallback={
+              <div className="surface rounded-2xl p-8 text-center text-sm text-muted">
+                読み込み中...
+              </div>
+            }
+          >
+            <StatsView
+              profile={app.activeProfile}
+              onTrainWeak={app.startWeakTraining}
+              onExportJson={app.exportStatsJson}
+              onOpenResetModal={() => app.setResetModalOpen(true)}
+            />
+          </Suspense>
+        )}
+
+        {app.tab === 'zukan' && (
+          <ZukanView
+            perPoem={app.activeProfile.matchStats.perPoem}
+            onSelectPoem={(poem) => app.setSelectedModalPoem(poem)}
+          />
+        )}
+      </main>
+
+      <ResultModal
+        result={app.resultModalData}
+        onRetry={() => app.startNewGame()}
+        onViewStats={() => {
+          app.setResultModalData(null);
+          app.switchTab('stats');
+        }}
+        onGoHome={() => {
+          app.setResultModalData(null);
+          app.switchTab('home');
+        }}
+        onDismiss={() => app.setResultModalData(null)}
+      />
+
+      <PoemDetailModal
+        poem={app.selectedModalPoem}
+        stat={
+          app.selectedModalPoem
+            ? app.activeProfile.matchStats.perPoem[app.selectedModalPoem.id]
+            : undefined
+        }
+        onClose={app.closePoemModal}
+        onSpeak={app.speakFullPoem}
+        onSetPartner={(id) => {
+          app.selectPartnerPoet(id, true);
+          const next = getPoemById(id);
+          if (next) app.setSelectedModalPoem(next);
+        }}
+      />
+
+      <ResetConfirmModal
+        open={app.resetModalOpen}
+        onCancel={() => app.setResetModalOpen(false)}
+        onConfirm={app.confirmResetStats}
+      />
+
+      {app.toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-gray-900 text-white text-xs font-bold shadow-lg max-w-[90vw] text-center"
+        >
+          {app.toastMessage}
+        </div>
+      )}
+    </I18nContext.Provider>
+  );
+}

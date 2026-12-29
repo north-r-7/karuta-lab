@@ -64,7 +64,7 @@ docs/
 3. **完了（done）**:
    - **完了基準**: 以下のすべてを満たした時点で移動します（※中止の場合は、中止理由を明記すれば移動可能）。
      - 受け入れ条件がすべてチェック済みであること
-     - `src/`・`data/`・`assets/` を変更した場合、現行のビルド・テスト手順がすべてパスしていること（Phase 0 基盤移行タスク [2026-12-29_react-ts-vite-foundation.md](./todo/2026-12-29_react-ts-vite-foundation.md) の完了前は `scripts/build.py` による `index.html` 再ビルド、完了後は `npm test`（Vitest）および `npm run build`（型チェック＋Vite 本番ビルド））
+     - `src/`・`data/`・`public/`・`index.html` 等を変更した場合、`npm test`（Vitest）および `npm run build`（型チェック＋Vite 本番ビルド）がすべてエラー・警告なくパスしていること
      - ブラウザ上で主要フローおよび変更箇所の動作確認を行い、コンソールエラー等の問題がないこと
      - 仕様変更を伴う場合、`docs/SPEC.md` が最新化されていること
      - Claude レビューで `VERDICT: PASS` および `ACTION_REQUIRED: NO`（Minor 指摘も含めすべて解消、または動作に影響しない Minor 指摘を `docs/backlog/todo/` に起票・引き継ぎ済みであることが再レビューで確認済み）であること

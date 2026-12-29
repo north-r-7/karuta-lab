@@ -24,5 +24,5 @@
 
 ## メモ・未解決事項
 - **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**:
-  - Phase 0 の React+TS+Vite 移行（[2026-12-29_react-ts-vite-foundation.md](./2026-12-29_react-ts-vite-foundation.md)）により単一 HTML への Base64 埋め込みは廃止し、外部静的アセット（`assets/poets/` ＋ `loading="lazy"`、WebP等の最適化推奨）として配信する方針に確定。
+  - Phase 0 の React+TS+Vite 移行（[2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)）により単一 HTML への Base64 埋め込みは廃止し、外部静的アセット（`assets/poets/` ＋ `loading="lazy"`、WebP等の最適化推奨）として配信する方針に確定。
   - 92名分を一括完了待ちにせず、フォールバック表示を維持したままバッチ単位（SSR残り → 五色20首ごと等）で段階追加してよい。
