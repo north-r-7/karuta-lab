@@ -1,12 +1,13 @@
 # 親子共用ローカルプロフィール切替とJSONバックアップ出力・復元（インポート）
 
 - 作成日: 2026-12-29
-- 完了日: （doneのみ記入）
+- 完了日: 2026-12-31
 - 対象ブランチ: feature/local-multi-profile-and-backup
 - 関連コミット:
   - `a9d2bbf` feat(profile): add local multi-profile switching and JSON backup restore
   - `61e532d` docs(backlog): record implementation commit hash
   - `e509fb3` fix(profile): address review minor findings on i18n keys and blob URL revoke
+  - `3399989` docs(backlog): record review fix commit hash
 - 関連タスク:
   - [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)
   - [2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)
@@ -105,3 +106,42 @@ ACTION_REQUIRED: YES
 - [x] 競技かるたロジック・計測: 本差分は対象外。`cardCount + karaCount <= 100` と `assistUsed` の型検証はバックアップ検証に含まれている。
 - [x] StorageRepository・マイグレーション・空状態: UI から `localStorage` を直接参照していない。v2/v1 は非破壊保持し、全初期化でのみ v3/v2/v1 を削除。破損 JSON・サイズ超過（2MB）・6枠以上・`__proto__`・制御文字・範囲外数値を拒否し、`replaceAllProfiles` でも再サニタイズする二重防御になっている。
 - [x] UI・i18n・アクセシビリティ・安全性: ネイティブ `<dialog>` の `ModalDialog` 経由で Escape クローズに対応。`dangerouslySetInnerHTML` の使用なし、プロフィール名はプレーンテキストで描画。i18n の例外は上記 Minor のとおり。
+
+
+## レビュー結果（Claude / 2026-12-31 / 3399989）
+
+VERDICT: PASS
+ACTION_REQUIRED: NO
+
+### 概要
+- 確認ブランチ: feature/local-multi-profile-and-backup
+- コミット: 3399989（e509fb3 fix + 3399989 docs）
+- 判定: VERDICT: PASS / ACTION_REQUIRED: NO
+- 判定理由: 前回の Minor 4件がすべてコードで解消されたことを確認。Blocker/Major/Minor は0件。`npm test`（25件）・`npm run build` 成功。
+
+---
+
+### 指摘事項一覧
+
+#### [Blocker]
+- なし
+
+#### [Major]
+- なし
+
+#### [Minor]
+- なし
+  - 前回指摘1（BEL 混入・関連コミット漏れ）: 解消済み。7行目を修正し 61e532d・e509fb3 を記載。
+  - 前回指摘2（既定名のハードコード）: 解消済み。`profile.defaultName` キーを `translate()` 経由で利用（`ProfileManagerModal`・`localStorageAdapter`・`migration`）。
+  - 前回指摘3（`.replace('：','')`）: 解消済み。専用キー `modal.profile.currentZukanPartnerBadge` に置換。
+  - 前回指摘4（blob URL の即時 revoke）: 解消済み。`<a>` を DOM に追加して click 後に削除し、1秒後に遅延 revoke。アンマウント時は `clearTimeout` と即時 revoke でクリーンアップ。
+
+---
+
+### 検証チェックリスト（確認した観点）
+- [x] 受け入れ条件の充足: 全項目が引き続き充足。
+- [x] 前回指摘および Minor 指摘の解消・バックログ化確認: 4件すべてコード修正で解消。起票が必要な未解消 Minor はなし。
+- [x] ビルド・テスト整合性: `npm test` 6スイート25テスト成功、`npm run build` 成功。
+- [x] タイマー／リソース: 遅延 revoke タイマーはアンマウント時に確実にクリアされる。
+- [x] StorageRepository・マイグレーション: `sanitizeProfileV3` で `settings` を先に解決し、言語に応じた既定名にする変更は、既存挙動を壊していない。
+- [x] i18n・安全性: 日本語ハードコードを辞書化。`dangerouslySetInnerHTML` の使用なし。
