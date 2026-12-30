@@ -1,13 +1,12 @@
-import { Flag, Layers, Play, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Flag, Layers, Play, SlidersHorizontal, Sparkles, Users } from 'lucide-react';
+import { PoetAvatar } from '../components/PoetAvatar';
 import {
   BADGES,
-  FEATURED_POEMS,
   FIELD_COUNTS,
   getPartnerPoem,
   GOSHIKI_COLORS,
   KARA_COUNTS,
   OPPONENT_MODES,
-  resolveAssetUrl,
   SET_MODES,
 } from '../data/poems';
 import { getMaxKaraCount } from '../domain/deckBuilder';
@@ -17,8 +16,10 @@ import type { ProfileData, ProfileSettings } from '../types/models';
 
 interface HomeViewProps {
   profile: ProfileData;
+  profileCount: number;
   onUpdateSettings: (patch: Partial<ProfileSettings>) => void;
   onSpeakPartner: () => void;
+  onOpenProfileModal: () => void;
   onOpenZukan: () => void;
   onOpenSettings: () => void;
   onStartGame: () => void;
@@ -26,19 +27,18 @@ interface HomeViewProps {
 
 export function HomeView({
   profile,
+  profileCount,
   onUpdateSettings,
   onSpeakPartner,
+  onOpenProfileModal,
   onOpenZukan,
   onOpenSettings,
   onStartGame,
 }: HomeViewProps) {
   const { t } = useTranslation();
-  const { settings, matchStats, progression } = profile;
+  const { meta, settings, matchStats, progression } = profile;
 
   const partner = getPartnerPoem(settings.partnerPoemId);
-  const partnerArtUrl = resolveAssetUrl(
-    partner.hasArt ? partner.art : (FEATURED_POEMS[0]?.art ?? ''),
-  );
   const rank = getRankInfo(progression.xp);
   const collectedCount = getCollectedCount(matchStats.perPoem);
   const overallAcc =
@@ -61,11 +61,14 @@ export function HomeView({
             title={t('home.partnerVoiceTitle')}
             className="relative shrink-0 group"
           >
-            <img
-              src={partnerArtUrl}
+            <PoetAvatar
+              poem={partner}
+              sizeClass="w-16 h-20"
+              shapeClass="rounded-2xl"
+              textSizeClass="text-2xl"
               alt={t('home.partnerAlt')}
-              fetchPriority="high"
-              className="w-16 h-20 rounded-2xl object-cover object-top border-2 border-amber-400 shadow-md group-hover:scale-105 transition"
+              priority
+              className="border-2 border-amber-400 shadow-md group-hover:scale-105 transition"
             />
             <span
               className={`absolute -top-1.5 -left-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-black rarity-${partner.rarity}`}
@@ -75,10 +78,25 @@ export function HomeView({
           </button>
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap mb-1">
+              <button
+                type="button"
+                onClick={onOpenProfileModal}
+                aria-label={t('header.profileSwitchAria', { name: meta.name })}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full surface-alt text-xs font-extrabold hover:opacity-85 transition"
+              >
+                <Users aria-hidden="true" className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span className="truncate max-w-[9rem] sm:max-w-[13rem]">{meta.name}</span>
+                <span className="text-[10px] font-bold text-accent">
+                  {t('home.profileSwitch', { count: profileCount })}
+                </span>
+              </button>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold btn-accent">
                 {t(`rank.${rank.current.id}.label`)} Lv.{rank.level}
               </span>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-extrabold">
                 {t('home.partnerLabel', { author: partner.author, epithet: partner.epithet })}
               </span>

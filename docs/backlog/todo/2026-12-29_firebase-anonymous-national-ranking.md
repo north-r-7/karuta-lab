@@ -6,7 +6,7 @@
 - 関連コミット: （ブランチ内のコミットのみ）
 - 関連タスク:
   - [2026-12-28_fudanagashi-time-attack-mode.md](./2026-12-28_fudanagashi-time-attack-mode.md)
-  - [2026-12-29_local-multi-profile-and-backup.md](./2026-12-29_local-multi-profile-and-backup.md)
+  - [2026-12-29_local-multi-profile-and-backup.md](../in-progress/2026-12-29_local-multi-profile-and-backup.md)
   - [2026-12-28_gacha-and-cosmetic-collection-system.md](./2026-12-28_gacha-and-cosmetic-collection-system.md)
 
 ## 背景

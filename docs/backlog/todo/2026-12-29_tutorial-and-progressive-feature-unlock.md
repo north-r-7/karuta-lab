@@ -50,6 +50,6 @@
 
 ## メモ・未解決事項
 - **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**: ロック対象の限定および初心者／経験者モード選択は上記「仕様・方針」に反映済み。
-- **責務分担**: 新規プロフィール作成時の「初心者／経験者モード選択」および「キッズ向け初期プリセット適用」は本タスクが担当する。先行する [2026-12-29_local-multi-profile-and-backup.md](./2026-12-29_local-multi-profile-and-backup.md) はプロフィール作成UI（名前・アイコン）と、作成直後にオンボーディング処理を差し込めるフック（作成完了イベント等）までを用意する。
+- **責務分担**: 新規プロフィール作成時の「初心者／経験者モード選択」および「キッズ向け初期プリセット適用」は本タスクが担当する。先行する [2026-12-29_local-multi-profile-and-backup.md](../in-progress/2026-12-29_local-multi-profile-and-backup.md) はプロフィール作成UI（名前・アイコン）と、作成直後にオンボーディング処理を差し込めるフック（作成完了イベント等）までを用意する。
 - 「設定画面の整理（`settings-section-and-skin-migration.md`）」および「スマホUI改善（`mobile-responsive-ui.md`）」の完了後に実装することで、初回起動時の情報過多を大きく軽減できる。
 - **スタッツ計上の扱い（[REQUIREMENTS.md](../../REQUIREMENTS.md) §2.3 確定済み）**: チュートリアル対局（初回および再閲覧）の結果は実戦スタッツ（`matchStats`）には**計上しない（除外）**。一方、チュートリアル完了後の通常対局（アシスト ON や苦手札特訓を含む）はすべて `matchStats` に計上し、履歴レコードに `assistUsed: boolean`（当該対局中に `showKimariji` または `showCardHint` が一度でも ON であった場合に `true`、終始両方 OFF の場合に `false` ※`hiraganaOnly`・`horizontalText` は含めない）を記録する。

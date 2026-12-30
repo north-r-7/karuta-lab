@@ -154,7 +154,7 @@ flowchart LR
 | :--- | :---: | :--- | :--- |
 | **Phase 0: 技術基盤移行** | 1 | [2026-12-29_react-ts-vite-foundation.md](./backlog/done/2026-12-29_react-ts-vite-foundation.md) | React(TS)+Vite+Tailwind+Vitest移行、CDN脱却、`assets/`外部化、`StorageRepository`（v2→v3マイグレーション＆複数プロフィールスキーマ）、`i18n`土台、GitHub Actions Pages配信 |
 | **Phase 1: UX基盤 & 入口整備** | 2 | [2026-12-28_settings-section-and-skin-migration.md](./backlog/done/2026-12-28_settings-section-and-skin-migration.md) | 4タブ＋右上「設定」ギア構造の確立、スキン・アシスト・データ管理の設定画面集約、ホーム画面スリム化 |
-| **Phase 1: UX基盤 & 入口整備** | 3 | [2026-12-29_local-multi-profile-and-backup.md](./backlog/todo/2026-12-29_local-multi-profile-and-backup.md) | 親子共用プロフィール切替UI（最大5枠）＋ JSONバックアップ出力・インポート復元機能 |
+| **Phase 1: UX基盤 & 入口整備** | 3 | [2026-12-29_local-multi-profile-and-backup.md](./backlog/in-progress/2026-12-29_local-multi-profile-and-backup.md) | 親子共用プロフィール切替UI（最大5枠）＋ JSONバックアップ出力・インポート復元機能 |
 | **Phase 1: UX基盤 & 入口整備** | 4 | [2026-12-28_mobile-responsive-ui.md](./backlog/todo/2026-12-28_mobile-responsive-ui.md) | モバイル下部ボトムナビ（対局中は非表示）、ホーム画面1画面完結ロビー＋ルール変更ボトムシート、グラフ・モーダル等の全体レスポンシブ最適化 |
 | **Phase 1: UX基盤 & 入口整備** | 5 | [2026-12-30_karuta-card-hiragana-only.md](./backlog/todo/2026-12-30_karuta-card-hiragana-only.md) | 対局画面改善 1/3：競技かるた準拠の取札ひらがな固定、札上ヒント棚卸し、`hiraganaOnly` 設定の役割整理＆全100首データテスト |
 | **Phase 1: UX基盤 & 入口整備** | 6 | [2026-12-30_play-arena-no-scroll-viewport-layout.md](./backlog/todo/2026-12-30_play-arena-no-scroll-viewport-layout.md) | 対局画面改善 2/3：`100dvh` 1画面完結レイアウト、カットイン／トーストのオーバーレイ化、スロット固定、端末サイズ別枚数上限＆純粋関数テスト |

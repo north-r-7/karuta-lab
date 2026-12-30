@@ -8,7 +8,7 @@
   - `2f3821b` refactor(hooks): keep profile updater pure and record commit in backlog
 - 関連タスク:
   - [2026-12-28_settings-section-and-skin-migration.md](./2026-12-28_settings-section-and-skin-migration.md)
-  - [2026-12-29_local-multi-profile-and-backup.md](../todo/2026-12-29_local-multi-profile-and-backup.md)
+  - [2026-12-29_local-multi-profile-and-backup.md](../in-progress/2026-12-29_local-multi-profile-and-backup.md)
   - [2026-12-29_english-localization-i18n.md](../todo/2026-12-29_english-localization-i18n.md)
 
 ## 背景

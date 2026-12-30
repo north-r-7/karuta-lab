@@ -10,11 +10,29 @@ export interface KeyValueStorage {
   removeItem(key: string): void;
 }
 
+export interface CreateProfileInput {
+  name: string;
+  partnerPoemId?: number;
+}
+
+export interface UpdateProfileMetaInput {
+  name?: string;
+  partnerPoemId?: number;
+}
+
+export type SingleProfileImportMode = 'add' | 'overwrite-active';
+
 export interface StorageRepository {
   loadState(): AppStorageStateV3;
   saveState(state: AppStorageStateV3): void;
   getActiveProfile(): ProfileData;
   updateActiveProfile(updater: (profile: ProfileData) => ProfileData): AppStorageStateV3;
+  createProfile(input: CreateProfileInput): AppStorageStateV3;
+  updateProfileMeta(profileId: string, patch: UpdateProfileMetaInput): AppStorageStateV3;
+  switchProfile(profileId: string): AppStorageStateV3;
+  deleteProfile(profileId: string): AppStorageStateV3;
+  replaceAllProfiles(nextState: AppStorageStateV3): AppStorageStateV3;
+  importSingleProfile(profile: ProfileData, mode: SingleProfileImportMode): AppStorageStateV3;
   resetProfileStats(profileId?: string): AppStorageStateV3;
   resetAllData(): AppStorageStateV3;
 }

@@ -31,7 +31,7 @@
 3. **後続タスクで追加する項目（本タスクではセクションの受け皿のみ）**:
    - 言語切替 `ja` ⇄ `en`（[2026-12-29_english-localization-i18n.md](../todo/2026-12-29_english-localization-i18n.md)）
    - 経験者向けワンタップ全解放（[2026-12-29_tutorial-and-progressive-feature-unlock.md](../todo/2026-12-29_tutorial-and-progressive-feature-unlock.md)）
-   - JSON バックアップのインポート（復元）・プロフィール単位の初期化（[2026-12-29_local-multi-profile-and-backup.md](../todo/2026-12-29_local-multi-profile-and-backup.md)）
+   - JSON バックアップのインポート（復元）・プロフィール単位の初期化（[2026-12-29_local-multi-profile-and-backup.md](../in-progress/2026-12-29_local-multi-profile-and-backup.md)）
 4. **ホーム画面に残すもの**:
    - 推し歌人＆ランク／XPバナー、枚数・空札設定、出題セット、対戦モード（ソロ／CPU）、対局スタートボタン、ミッション表示枠など、対局ごとに選ぶ中心操作に絞る。
 
