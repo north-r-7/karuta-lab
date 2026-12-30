@@ -3,7 +3,8 @@
 - 作成日: 2026-12-29
 - 完了日: （doneのみ記入）
 - 対象ブランチ: feature/local-multi-profile-and-backup
-- 関連コミット: （コミット直後に追記）
+- 関連コミット:
+  - 9d2bbf feat(profile): add local multi-profile switching and JSON backup restore
 - 関連タスク:
   - [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)
   - [2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)
