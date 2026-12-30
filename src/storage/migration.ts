@@ -33,9 +33,24 @@ import type {
 
 export const DEFAULT_PROFILE_ID = 'default';
 export const DEFAULT_PROFILE_NAME = 'プレイヤー1';
+export const MAX_PROFILES = 5;
+export const MAX_PROFILE_NAME_LENGTH = 20;
+export const MAX_IMPORT_PROFILE_NAME_LENGTH = 32;
 
 const VALID_BADGE_IDS = new Set<string>(BADGES.map((b) => b.id));
 const VALID_SKIN_IDS = new Set<string>(SKINS.map((s) => s.id));
+const CONTROL_CHAR_REGEX = /[\u0000-\u001F\u007F]/g;
+
+export function sanitizeProfileName(
+  raw: unknown,
+  maxLength = MAX_PROFILE_NAME_LENGTH,
+  fallback = DEFAULT_PROFILE_NAME,
+): string {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = raw.replace(CONTROL_CHAR_REGEX, '').trim();
+  if (cleaned.length === 0) return fallback;
+  return cleaned.slice(0, maxLength);
+}
 
 function isRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
@@ -64,14 +79,21 @@ export function detectBrowserLanguage(navigatorLang?: string): LanguageCode {
   return raw.toLowerCase().startsWith('ja') ? 'ja' : 'en';
 }
 
-export function createDefaultSettings(lang: LanguageCode = detectBrowserLanguage()): ProfileSettings {
+export function createDefaultSettings(
+  lang: LanguageCode = detectBrowserLanguage(),
+  partnerPoemId = 17,
+): ProfileSettings {
+  const validPartnerId =
+    Number.isInteger(partnerPoemId) && partnerPoemId >= 1 && partnerPoemId <= 100
+      ? partnerPoemId
+      : 17;
   return {
     cardCount: 10,
     karaCount: 0,
     setMode: 'featured',
     goshikiColor: 'blue',
     opponentMode: 'solo',
-    partnerPoemId: 17,
+    partnerPoemId: validPartnerId,
     tempoId: 'normal',
     skinId: 'tatami',
     hiraganaOnly: false,
@@ -131,14 +153,19 @@ export function createDefaultProfile(options?: {
   name?: string;
   nowIso?: string;
   lang?: LanguageCode;
+  partnerPoemId?: number;
 }): ProfileData {
   const id = options?.id ?? DEFAULT_PROFILE_ID;
-  const name = options?.name ?? DEFAULT_PROFILE_NAME;
+  const name = sanitizeProfileName(
+    options?.name ?? DEFAULT_PROFILE_NAME,
+    MAX_IMPORT_PROFILE_NAME_LENGTH,
+    DEFAULT_PROFILE_NAME,
+  );
   const createdAt = options?.nowIso ?? new Date().toISOString();
   const lang = options?.lang ?? detectBrowserLanguage();
   return {
     meta: { id, name, createdAt },
-    settings: createDefaultSettings(lang),
+    settings: createDefaultSettings(lang, options?.partnerPoemId),
     matchStats: createDefaultMatchStats(),
     training: createDefaultTrainingData(),
     progression: createDefaultProgression(),
@@ -476,10 +503,11 @@ function sanitizeProfileV3(
   const rawMeta = isRecord(rawProfile.meta) ? rawProfile.meta : {};
   const meta: ProfileMeta = {
     id: profileId,
-    name:
-      typeof rawMeta.name === 'string' && rawMeta.name.trim().length > 0
-        ? rawMeta.name.trim().slice(0, 32)
-        : DEFAULT_PROFILE_NAME,
+    name: sanitizeProfileName(
+      rawMeta.name,
+      MAX_IMPORT_PROFILE_NAME_LENGTH,
+      DEFAULT_PROFILE_NAME,
+    ),
     createdAt:
       typeof rawMeta.createdAt === 'string' && rawMeta.createdAt.length > 0
         ? rawMeta.createdAt
@@ -518,21 +546,38 @@ export function parseAndSanitizeV3State(
   const nowIso = options?.nowIso ?? new Date().toISOString();
   const fallbackLang = detectBrowserLanguage(options?.navigatorLang);
 
-  const profiles: Record<string, ProfileData> = {};
+  const allProfiles: Record<string, ProfileData> = {};
   for (const [id, rawProfile] of Object.entries(rawParsed.profiles)) {
-    if (!id) continue;
+    if (!id || id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
     const clean = sanitizeProfileV3(id, rawProfile, { nowIso, fallbackLang });
-    if (clean) profiles[id] = clean;
+    if (clean) allProfiles[id] = clean;
   }
 
-  const profileIds = Object.keys(profiles);
-  if (profileIds.length === 0) {
+  const allEntries = Object.entries(allProfiles);
+  if (allEntries.length === 0) {
     return null;
   }
 
   const requestedActive =
     typeof rawParsed.activeProfileId === 'string' ? rawParsed.activeProfileId : '';
-  const activeProfileId = profiles[requestedActive] ? requestedActive : profileIds[0];
+
+  let selectedEntries = allEntries.slice(0, MAX_PROFILES);
+  if (
+    requestedActive &&
+    Object.prototype.hasOwnProperty.call(allProfiles, requestedActive) &&
+    !selectedEntries.some(([id]) => id === requestedActive)
+  ) {
+    selectedEntries = [
+      ...selectedEntries.slice(0, MAX_PROFILES - 1),
+      [requestedActive, allProfiles[requestedActive]],
+    ];
+  }
+
+  const profiles = Object.fromEntries(selectedEntries) as Record<string, ProfileData>;
+  const profileIds = Object.keys(profiles);
+  const activeProfileId = Object.prototype.hasOwnProperty.call(profiles, requestedActive)
+    ? requestedActive
+    : profileIds[0];
 
   return {
     schemaVersion: 3,

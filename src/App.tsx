@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
+import { BackupImportConfirmModal } from './components/BackupImportConfirmModal';
 import { Header } from './components/Header';
 import { PoemDetailModal } from './components/PoemDetailModal';
+import { ProfileManagerModal } from './components/ProfileManagerModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { ResultModal } from './components/ResultModal';
 import { getPoemById } from './data/poems';
@@ -22,8 +24,10 @@ export function App() {
     <I18nContext.Provider value={i18nValue}>
       <Header
         activeView={app.view}
+        activeProfile={app.activeProfile}
         soundOn={app.activeProfile.settings.soundOn}
         onSelectTab={app.switchTab}
+        onOpenProfileModal={() => app.setProfileModalOpen(true)}
         onToggleSound={app.toggleSound}
         onToggleSettings={app.toggleSettings}
       />
@@ -32,8 +36,10 @@ export function App() {
         {app.view === 'home' && (
           <HomeView
             profile={app.activeProfile}
+            profileCount={app.profilesList.length}
             onUpdateSettings={app.updateSettings}
             onSpeakPartner={app.speakPartnerQuote}
+            onOpenProfileModal={() => app.setProfileModalOpen(true)}
             onOpenZukan={() => app.switchTab('zukan')}
             onOpenSettings={app.openSettings}
             onStartGame={app.startGameFromHome}
@@ -81,11 +87,17 @@ export function App() {
 
         {app.view === 'settings' && (
           <SettingsView
-            settings={app.activeProfile.settings}
+            activeProfile={app.activeProfile}
+            profileCount={app.profilesList.length}
+            backupImportError={app.backupImportError}
+            onOpenProfileModal={() => app.setProfileModalOpen(true)}
             onUpdateSettings={app.updateSettings}
             onApplySkin={app.applySkin}
-            onExportJson={app.exportStatsJson}
-            onOpenResetModal={() => app.setResetModalOpen(true)}
+            onExportAllJson={app.exportAllBackupJson}
+            onExportActiveProfileJson={app.exportActiveProfileJson}
+            onSelectBackupFile={app.handleBackupFileSelected}
+            onOpenResetProfileModal={() => app.setResetModalMode('profile')}
+            onOpenResetAllModal={() => app.setResetModalMode('all')}
             onBack={app.closeSettings}
           />
         )}
@@ -121,10 +133,31 @@ export function App() {
         }}
       />
 
+      <ProfileManagerModal
+        open={app.profileModalOpen}
+        profiles={app.profilesList}
+        activeProfileId={app.activeProfile.meta.id}
+        onClose={() => app.setProfileModalOpen(false)}
+        onSwitchProfile={app.switchProfile}
+        onCreateProfile={app.createProfile}
+        onUpdateProfileMeta={app.updateProfileMeta}
+        onDeleteProfile={app.deleteProfile}
+      />
+
+      <BackupImportConfirmModal
+        payload={app.pendingBackupImport}
+        currentProfileCount={app.profilesList.length}
+        activeProfileName={app.activeProfile.meta.name}
+        onCancel={app.cancelBackupImport}
+        onConfirm={app.confirmBackupImport}
+      />
+
       <ResetConfirmModal
-        open={app.resetModalOpen}
-        onCancel={() => app.setResetModalOpen(false)}
-        onConfirm={app.confirmResetStats}
+        mode={app.resetModalMode}
+        activeProfileName={app.activeProfile.meta.name}
+        profileCount={app.profilesList.length}
+        onCancel={() => app.setResetModalMode(null)}
+        onConfirm={app.confirmReset}
       />
 
       {app.toastMessage && (

@@ -1,39 +1,59 @@
 import {
+  AlertCircle,
   ArrowLeft,
   Check,
   Database,
   Download,
   Globe,
   Palette,
+  RotateCcw,
   Settings,
   SlidersHorizontal,
   Trash2,
+  Upload,
+  Users,
   Volume2,
 } from 'lucide-react';
 import { useId } from 'react';
-import { SKINS, TEMPO_IDS } from '../data/poems';
+import { PoetAvatar } from '../components/PoetAvatar';
+import { getPartnerPoem, SKINS, TEMPO_IDS } from '../data/poems';
 import { useTranslation } from '../i18n';
-import type { ProfileSettings, SkinId } from '../types/models';
+import { MAX_PROFILES } from '../storage/migration';
+import type { ProfileData, ProfileSettings, SkinId } from '../types/models';
 
 interface SettingsViewProps {
-  settings: ProfileSettings;
+  activeProfile: ProfileData;
+  profileCount: number;
+  backupImportError: string | null;
+  onOpenProfileModal: () => void;
   onUpdateSettings: (patch: Partial<ProfileSettings>) => void;
   onApplySkin: (skinId: SkinId) => void;
-  onExportJson: () => void;
-  onOpenResetModal: () => void;
+  onExportAllJson: () => void;
+  onExportActiveProfileJson: () => void;
+  onSelectBackupFile: (file: File) => void;
+  onOpenResetProfileModal: () => void;
+  onOpenResetAllModal: () => void;
   onBack: () => void;
 }
 
 export function SettingsView({
-  settings,
+  activeProfile,
+  profileCount,
+  backupImportError,
+  onOpenProfileModal,
   onUpdateSettings,
   onApplySkin,
-  onExportJson,
-  onOpenResetModal,
+  onExportAllJson,
+  onExportActiveProfileJson,
+  onSelectBackupFile,
+  onOpenResetProfileModal,
+  onOpenResetAllModal,
   onBack,
 }: SettingsViewProps) {
   const { t } = useTranslation();
   const baseId = useId();
+  const { meta, settings } = activeProfile;
+  const partner = getPartnerPoem(settings.partnerPoemId);
 
   const hiraganaId = `${baseId}-hiragana`;
   const horizontalId = `${baseId}-horizontal`;
@@ -41,6 +61,7 @@ export function SettingsView({
   const cardHintId = `${baseId}-card-hint`;
   const voiceId = `${baseId}-voice`;
   const soundId = `${baseId}-sound`;
+  const backupFileInputId = `${baseId}-backup-file`;
 
   return (
     <section className="space-y-5 pb-8 max-w-4xl mx-auto">
@@ -333,7 +354,7 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* 5. Data Management & Danger Area */}
+      {/* 5. Profile & Data Management */}
       <div className="surface rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
         <div>
           <h2 className="font-extrabold text-base flex items-center gap-2">
@@ -343,50 +364,147 @@ export function SettingsView({
           <p className="text-xs text-muted mt-0.5">{t('settings.data.desc')}</p>
         </div>
 
-        {/* Export JSON */}
+        {/* 5-1. Family / Multi-Profile Manager */}
         <div className="surface-alt rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <PoetAvatar
+              poem={partner}
+              sizeClass="w-10 h-10"
+              shapeClass="rounded-xl"
+              textSizeClass="text-sm"
+              alt=""
+              className="border border-amber-400/70 shadow-sm"
+            />
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold">
+                {t('settings.data.profile.title', { count: profileCount, max: MAX_PROFILES })}
+              </div>
+              <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
+                {t('settings.data.profile.desc', { name: meta.name })}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenProfileModal}
+            className="self-start sm:self-auto shrink-0 px-3.5 py-2.5 rounded-xl btn-accent text-xs font-extrabold flex items-center gap-1.5 shadow-sm min-h-11"
+          >
+            <Users aria-hidden="true" className="w-4 h-4" />
+            {t('settings.data.profile.action')}
+          </button>
+        </div>
+
+        {/* 5-2. Export JSON Backup */}
+        <div className="surface-alt rounded-xl p-3.5 space-y-3">
           <div>
             <div className="text-xs font-extrabold">{t('settings.data.export.title')}</div>
             <div className="text-[11px] text-muted mt-0.5">{t('settings.data.export.desc')}</div>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onExportAllJson}
+              className="px-3.5 py-2.5 rounded-xl surface text-xs font-extrabold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11"
+            >
+              <Download aria-hidden="true" className="w-4 h-4 text-accent" />
+              {t('settings.data.exportAll.action')}
+            </button>
+            <button
+              type="button"
+              onClick={onExportActiveProfileJson}
+              className="px-3.5 py-2.5 rounded-xl surface text-xs font-bold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11"
+            >
+              <Download aria-hidden="true" className="w-4 h-4" />
+              {t('settings.data.exportSingle.action')}
+            </button>
+          </div>
+        </div>
+
+        {/* 5-3. Import JSON Backup (with Strict Validation & Firebase uid Notice) */}
+        <div className="surface-alt rounded-xl p-3.5 space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-extrabold">{t('settings.data.import.title')}</div>
+              <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
+                {t('settings.data.import.desc')}
+              </div>
+            </div>
+            <div className="self-start sm:self-auto shrink-0 relative">
+              <input
+                id={backupFileInputId}
+                name="backupJsonFile"
+                type="file"
+                accept=".json,application/json"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) {
+                    onSelectBackupFile(file);
+                  }
+                }}
+                className="sr-only peer"
+              />
+              <label
+                htmlFor={backupFileInputId}
+                className="cursor-pointer px-3.5 py-2.5 rounded-xl surface text-xs font-extrabold inline-flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1"
+              >
+                <Upload aria-hidden="true" className="w-4 h-4 text-accent" />
+                {t('settings.data.import.action')}
+              </label>
+            </div>
+          </div>
+
+          {backupImportError && (
+            <div
+              role="alert"
+              className="rounded-xl p-3 border border-rose-500/40 bg-rose-500/10 flex items-start gap-2 text-xs font-bold text-rose-600 dark:text-rose-300"
+            >
+              <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{backupImportError}</span>
+            </div>
+          )}
+
+          <p className="text-[11px] text-muted leading-relaxed">
+            {t('settings.data.import.firebaseNote')}
+          </p>
+        </div>
+
+        {/* 5-4. Danger Actions: Reset Active Profile vs Reset All Data */}
+        <div className="rounded-xl p-3.5 border border-amber-500/40 bg-amber-500/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">
+              {t('settings.data.resetProfile.title')}
+            </div>
+            <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
+              {t('settings.data.resetProfile.desc', { name: meta.name })}
+            </div>
+          </div>
           <button
             type="button"
-            onClick={onExportJson}
-            className="self-start sm:self-auto shrink-0 px-3.5 py-2 rounded-xl surface text-xs font-extrabold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm"
+            onClick={onOpenResetProfileModal}
+            className="self-start sm:self-auto shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold flex items-center gap-1.5 hover:bg-amber-700 transition shadow-sm min-h-11"
           >
-            <Download aria-hidden="true" className="w-4 h-4" />
-            {t('settings.data.export.action')}
+            <RotateCcw aria-hidden="true" className="w-4 h-4" />
+            {t('settings.data.resetProfile.action')}
           </button>
         </div>
 
-        {/* Future slot: Multi-profile & Backup JSON Import */}
-        <div className="surface-alt rounded-xl p-3.5 flex items-center justify-between gap-3 opacity-80 border-dashed">
-          <div>
-            <div className="text-xs font-bold">{t('settings.data.importSlot.title')}</div>
-            <div className="text-[11px] text-muted mt-0.5">
-              {t('settings.data.importSlot.desc')}
-            </div>
-          </div>
-          <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-accent-soft text-accent">
-            {t('settings.comingSoonBadge')}
-          </span>
-        </div>
-
-        {/* Danger Action: Reset Stats */}
         <div className="rounded-xl p-3.5 border border-rose-500/35 bg-rose-500/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-xs font-extrabold text-rose-600 dark:text-rose-400">
-              {t('settings.data.reset.title')}
+              {t('settings.data.resetAll.title')}
             </div>
-            <div className="text-[11px] text-muted mt-0.5">{t('settings.data.reset.desc')}</div>
+            <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
+              {t('settings.data.resetAll.desc')}
+            </div>
           </div>
           <button
             type="button"
-            onClick={onOpenResetModal}
-            className="self-start sm:self-auto shrink-0 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-1.5 hover:bg-rose-700 transition shadow-sm"
+            onClick={onOpenResetAllModal}
+            className="self-start sm:self-auto shrink-0 px-3.5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-1.5 hover:bg-rose-700 transition shadow-sm min-h-11"
           >
             <Trash2 aria-hidden="true" className="w-4 h-4" />
-            {t('settings.data.reset.action')}
+            {t('settings.data.resetAll.action')}
           </button>
         </div>
       </div>

@@ -8,6 +8,7 @@ export const jaDictionary = {
   'nav.stats': 'スタッツ',
   'nav.zukan': '歌人名鑑',
   'header.navAria': 'メインナビゲーション',
+  'header.profileSwitchAria': 'プロフィール切替・管理（現在：{name}）',
   'header.soundToggleTitle': '効果音 ON/OFF',
   'header.settingsTitle': '環境・アプリ設定',
   'toast.soundOn': '効果音 ON',
@@ -78,6 +79,7 @@ export const jaDictionary = {
   'badge.total_100.desc': '通算100枚以上札を獲得する',
 
   // Home View
+  'home.profileSwitch': '切替 ({count})',
   'home.partnerVoiceTitle': '推し歌人の決め台詞をきく',
   'home.partnerAlt': '推し歌人',
   'home.partnerLabel': '推し歌人：{author}（{epithet}）',
@@ -182,7 +184,7 @@ export const jaDictionary = {
   // Settings View
   'settings.heading': '環境・アプリ設定',
   'settings.caption':
-    'スキン着せ替え・文字表示・学習アシスト・音声テンポ・データ管理を設定します（変更は即座に自動保存されます）',
+    'スキン着せ替え・文字表示・学習アシスト・音声テンポ・プロフィールとバックアップを管理します（変更は即座に自動保存されます）',
   'settings.back': '戻る',
   'settings.selectedBadge': '選択中',
   'settings.comingSoonBadge': '準備中',
@@ -208,19 +210,50 @@ export const jaDictionary = {
   'settings.future.unlock.title': '経験者向けワンタップ全解放',
   'settings.future.unlock.desc':
     '段階アンロック導入後も、経験者の方はここから全難易度をワンタップで解放できます',
-  'settings.data.heading': 'データ管理',
-  'settings.data.desc': '戦績データのJSON書き出しや初期化を行います',
-  'settings.data.export.title': 'スタッツ JSON エクスポート',
+  'settings.data.heading': 'プロフィール・データ管理',
+  'settings.data.desc':
+    '家族共用プロフィールの切替・編集、JSONバックアップの書き出し・復元、およびデータ初期化を行います',
+  'settings.data.profile.title': '家族・複数プロフィール管理（{count} / {max} 枠）',
+  'settings.data.profile.desc':
+    '現在「{name}」でプレイ中。1台の端末でお子さまと大人の設定・戦績を最大5人分まで分けて記録できます',
+  'settings.data.profile.action': 'プロフィール切替・編集',
+  'settings.data.export.title': 'JSON バックアップ出力（エクスポート）',
   'settings.data.export.desc':
-    '現在の獲得率・反応速度・XP・実績バッジの記録をJSONファイルとして保存します',
-  'settings.data.export.action': 'JSON出力',
-  'settings.data.importSlot.title': 'プロフィール管理 & JSONバックアップ復元（インポート）',
-  'settings.data.importSlot.desc':
-    '家族で使える複数プロフィール切替とバックアップからの復元機能は次期アップデートで追加予定です',
-  'settings.data.reset.title': '戦績・進行データの初期化',
-  'settings.data.reset.desc':
-    '現在のプロフィールの獲得率・反応速度・XP・実績バッジ・獲得歌人記録をすべてリセットします（スキンや表示設定は維持されます）',
-  'settings.data.reset.action': 'データを初期化する',
+    'ブラウザのデータ消去や端末移行に備え、設定・戦績・練習記録をJSONファイルとして保存します',
+  'settings.data.exportAll.action': '全プロフィール一括出力',
+  'settings.data.exportSingle.action': '現在のプロフィールのみ出力',
+  'settings.data.exportAllToast': '全プロフィールのバックアップJSONを書き出しました',
+  'settings.data.exportSingleToast': '「{name}」のプロフィールJSONを書き出しました',
+  'settings.data.import.title': 'JSON バックアップ復元（インポート）',
+  'settings.data.import.desc':
+    '出力したバックアップJSONファイルを選択してデータを復元します（不正・破損ファイルは自動ブロックされ現在のデータは保護されます）',
+  'settings.data.import.action': 'JSONファイルを選択して復元',
+  'settings.data.import.firebaseNote':
+    '※バックアップ・復元の対象はこの端末のローカル保存データ（プロフィール・設定・戦績・練習記録）のみです。今後追加予定の全国ランキング用 Firebase 匿名認証 uid（登録済み記録の上書き・削除権）は復元対象外となります。',
+  'settings.data.importError.EMPTY_FILE': '選択されたファイルが空です。バックアップJSONファイルを選択してください。',
+  'settings.data.importError.FILE_TOO_LARGE':
+    'ファイルサイズが上限（2MB）を超えているため読み込めません。',
+  'settings.data.importError.INVALID_JSON':
+    'JSONの形式が破損しているため読み込めませんでした。現在のデータは保護されています。',
+  'settings.data.importError.UNSUPPORTED_FORMAT':
+    'KARUTA LAB（v3形式）のバックアップファイルではありません。現在のデータは保護されています。',
+  'settings.data.importError.TOO_MANY_PROFILES':
+    'バックアップ内のプロフィール数が上限（5枠）を超えているため読み込めません。',
+  'settings.data.importError.SCHEMA_VIOLATION':
+    'バックアップデータ内に不正な値またはスキーマ違反が含まれているため復元を中止しました。現在のデータは保護されています。',
+  'settings.data.importError.READ_FAILED':
+    'ファイルの読み込み中にエラーが発生しました。もう一度お試しください。',
+  'settings.data.importDoneAllToast': 'バックアップから全プロフィール（{count}件）を復元しました',
+  'settings.data.importDoneAddToast': '「{name}」を新しいプロフィール枠として追加しました',
+  'settings.data.importDoneOverwriteToast': '現在のプロフィールに「{name}」のデータを復元しました',
+  'settings.data.resetProfile.title': '現在のプロフィールのみ戦績初期化',
+  'settings.data.resetProfile.desc':
+    '現在選択中の「{name}」の獲得率・反応速度・練習記録・XP・実績バッジのみをリセットします（スキン・表示設定や他の家族プロフィールは維持されます）',
+  'settings.data.resetProfile.action': 'この枠の戦績を初期化',
+  'settings.data.resetAll.title': '全データ初期化（全プロフィール完全消去）',
+  'settings.data.resetAll.desc':
+    'このブラウザに保存されている全プロフィールおよび旧バージョンのバックアップデータをすべて消去し、初期状態に戻します',
+  'settings.data.resetAll.action': '全データを完全消去',
 
   // Play Arena View
   'play.hud.remainField': '残り場札',
@@ -256,10 +289,8 @@ export const jaDictionary = {
   'stats.trainWeak': '苦手札で特訓する',
   'stats.trainWeakToast': '苦手札特訓モードでスタート！',
   'stats.openDataSettings': 'データ管理（設定）',
-  'stats.exportJson': 'JSON出力',
-  'stats.exportJsonToast': 'スタッツJSONを書き出しました',
-  'stats.reset': '初期化',
-  'stats.resetDoneToast': 'スタッツを初期化しました',
+  'stats.resetProfileDoneToast': '「{name}」の戦績データを初期化しました',
+  'stats.resetAllDoneToast': '全プロフィールデータを初期状態にリセットしました',
   'stats.kpi.games': '総プレイ数',
   'stats.kpi.accuracy': '総合獲得率',
   'stats.kpi.avgSpeed': '平均反応速度',
@@ -314,7 +345,7 @@ export const jaDictionary = {
   'zukan.uncollected': '未獲得',
   'zukan.empty': '該当する歌人が見つかりませんでした',
 
-  // Modals
+  // Modals - Result & Poem
   'modal.result.badge': '対局終了！',
   'modal.result.soloTitle': '{taken} / {total} 枚 獲得！',
   'modal.result.winTitle': 'あなたの勝利！',
@@ -340,11 +371,66 @@ export const jaDictionary = {
   'modal.poem.setPartner': '推し歌人にする',
   'modal.poem.setPartnerToast': '{author}を「推し歌人」に設定しました！',
 
-  'modal.reset.title': 'スタッツを初期化しますか？',
-  'modal.reset.desc':
-    'これまでの獲得率・反応速度・XP・実績バッジ・獲得歌人コレクションがすべてリセットされます。',
+  // Modals - Profile Manager
+  'modal.profile.title': 'プロフィール切替・管理（{count} / {max}）',
+  'modal.profile.desc':
+    '遊ぶ人をタップすると即座に切り替わります。設定・推し歌人・戦績はプロフィールごとに独立して保存されます。',
+  'modal.profile.activeBadge': 'プレイ中',
+  'modal.profile.switchAction': 'この枠で遊ぶ',
+  'modal.profile.summary': '対局 {games}回 ・ 獲得歌人 {collected}/100 ・ 作成 {date}',
+  'modal.profile.editAria': '{name}を編集',
+  'modal.profile.editAction': '編集',
+  'modal.profile.deleteAria': '{name}を削除',
+  'modal.profile.deleteAction': '削除',
+  'modal.profile.lastCannotDelete': '最後の1枠は削除できません',
+  'modal.profile.addBtn': '新しいプロフィールを作成（残り{remain}枠）',
+  'modal.profile.maxReachedNote': 'プロフィールは最大5枠まで作成済みです',
+  'modal.profile.createHeading': '新しいプロフィールを作成',
+  'modal.profile.editHeading': 'プロフィールを編集',
+  'modal.profile.nameLabel': '表示名（ニックネーム）',
+  'modal.profile.nameHint': '1〜20文字（端末内のみで使用され、外部へは公開されません）',
+  'modal.profile.namePlaceholder': '例：ひなた、パパ、プレイヤー2',
+  'modal.profile.nameRequiredError': '表示名を1文字以上（空白以外）で入力してください',
+  'modal.profile.partnerLegend': '推し歌人アイコン（あとから歌人名鑑で全100首に変更できます）',
+  'modal.profile.currentZukanPartner': '現在設定中：{author}',
+  'modal.profile.cancel': 'キャンセル',
+  'modal.profile.createSubmit': '作成して切り替える',
+  'modal.profile.saveSubmit': '変更を保存',
+  'modal.profile.deleteConfirmHeading': '「{name}」を削除しますか？',
+  'modal.profile.deleteConfirmDesc':
+    'このプロフィールの設定・戦績（対局{games}回 / 獲得歌人{collected}首）・実績バッジが削除されます。この操作は取り消せません。',
+  'modal.profile.deleteConfirmBtn': '削除する',
+  'modal.profile.switchedToast': '「{name}」に切り替えました',
+  'modal.profile.createdToast': '「{name}」を作成して切り替えました',
+  'modal.profile.updatedToast': '「{name}」のプロフィールを更新しました',
+  'modal.profile.deletedToast': '「{name}」を削除しました',
+
+  // Modals - Backup Import Confirm
+  'modal.import.title': 'バックアップからデータを復元しますか？',
+  'modal.import.allDesc':
+    '全プロフィールバックアップ（{count}件）が検証されました。復元すると、現在このブラウザにあるプロフィールデータはバックアップの内容で上書きされます。',
+  'modal.import.singleDesc': '単体プロフィール「{name}」のバックアップが検証されました。',
+  'modal.import.exportedAt': 'バックアップ出力日時：{date}',
+  'modal.import.profileSummaryItem': '{name}（{rank} / 対局{games}回 / 獲得歌人{collected}首）',
+  'modal.import.modeLegend': '復元方法の選択',
+  'modal.import.modeAdd': '新しいプロフィール枠として追加する（推奨・残り{remain}枠）',
+  'modal.import.modeOverwrite': '現在のプロフィール「{activeName}」に上書き復元する',
+  'modal.import.fullSlotsNote':
+    '※現在プロフィールが5枠すべて使用中のため、選択中のプロフィール「{activeName}」への上書き復元となります。',
+  'modal.import.cancel': 'キャンセル',
+  'modal.import.confirmAll': '上書きして復元する',
+  'modal.import.confirmSingle': 'この内容で復元する',
+
+  // Modals - Reset Confirm (Profile vs All Data)
+  'modal.reset.profileTitle': '「{name}」の戦績を初期化しますか？',
+  'modal.reset.profileDesc':
+    '現在選択中のプロフィール「{name}」の獲得率・反応速度・練習記録・XP・実績バッジ・獲得歌人コレクションがリセットされます（スキン・表示設定や他のプロフィールは消えません）。',
+  'modal.reset.profileConfirm': 'この枠の戦績を初期化',
+  'modal.reset.allTitle': '全プロフィールデータを完全消去しますか？',
+  'modal.reset.allDesc':
+    '登録されているすべての家族プロフィール（全{count}枠）の設定・戦績・練習記録および旧バージョンのバックアップデータが完全に消去され、初期状態（プレイヤー1のみ）に戻ります。この操作は取り消せません。',
+  'modal.reset.allConfirm': '全データを完全消去する',
   'modal.reset.cancel': 'キャンセル',
-  'modal.reset.confirm': '初期化する',
 } as const;
 
 export type TranslationKey = keyof typeof jaDictionary;

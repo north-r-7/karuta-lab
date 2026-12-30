@@ -9,8 +9,22 @@ import {
   type MatchViewSnapshot,
 } from '../domain/matchSessionEngine';
 import { translate } from '../i18n';
+import {
+  buildBackupFilename,
+  MAX_BACKUP_BYTES,
+  serializeAllProfilesBackup,
+  serializeSingleProfileBackup,
+  validateBackupJson,
+  type ValidatedBackupPayload,
+} from '../storage/backupService';
 import { defaultStorageRepository } from '../storage/localStorageAdapter';
-import type { StorageRepository } from '../storage/storageRepository';
+import { MAX_PROFILES } from '../storage/migration';
+import type {
+  CreateProfileInput,
+  SingleProfileImportMode,
+  StorageRepository,
+  UpdateProfileMetaInput,
+} from '../storage/storageRepository';
 import type {
   AppStorageStateV3,
   Poem,
@@ -20,6 +34,12 @@ import type {
   SkinId,
   ViewId,
 } from '../types/models';
+
+export type ResetModalMode = 'profile' | 'all' | null;
+
+export interface UseKarutaAppOptions {
+  onProfileCreated?: (newProfile: ProfileData) => void;
+}
 
 const INITIAL_MATCH_SNAPSHOT: MatchViewSnapshot = {
   active: false,
@@ -46,18 +66,43 @@ const INITIAL_MATCH_SNAPSHOT: MatchViewSnapshot = {
   result: null,
 };
 
-export function useKarutaApp(repository: StorageRepository = defaultStorageRepository) {
+function triggerJsonDownload(jsonText: string, filename: string): void {
+  const blob = new Blob([jsonText], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function useKarutaApp(
+  repository: StorageRepository = defaultStorageRepository,
+  options?: UseKarutaAppOptions,
+) {
   const [appState, setAppState] = useState<AppStorageStateV3>(() => repository.loadState());
   const [view, setView] = useState<ViewId>('home');
   const [lastPrimaryTab, setLastPrimaryTab] = useState<PrimaryTabId>('home');
   const [matchSnapshot, setMatchSnapshot] = useState<MatchViewSnapshot>(INITIAL_MATCH_SNAPSHOT);
   const [resultModalData, setResultModalData] = useState<MatchResultSummary | null>(null);
   const [selectedModalPoem, setSelectedModalPoem] = useState<Poem | null>(null);
-  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetModalMode, setResetModalMode] = useState<ResetModalMode>(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [pendingBackupImport, setPendingBackupImport] = useState<ValidatedBackupPayload | null>(
+    null,
+  );
+  const [backupImportError, setBackupImportError] = useState<string | null>(null);
+  const [newlyCreatedProfileId, setNewlyCreatedProfileId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const engineRef = useRef<MatchSessionEngine | null>(null);
+  const onProfileCreatedRef = useRef(options?.onProfileCreated);
+  onProfileCreatedRef.current = options?.onProfileCreated;
+
+  const profilesList: ProfileData[] = useMemo(() => {
+    return Object.values(appState.profiles);
+  }, [appState.profiles]);
 
   const activeProfile: ProfileData = useMemo(() => {
     return (
@@ -68,6 +113,12 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
 
   const activeProfileRef = useRef<ProfileData>(activeProfile);
   activeProfileRef.current = activeProfile;
+
+  const appStateRef = useRef<AppStorageStateV3>(appState);
+  appStateRef.current = appState;
+
+  const viewRef = useRef<ViewId>(view);
+  viewRef.current = view;
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -80,7 +131,7 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
     }, 2600);
   }, []);
 
-  // Apply skin attribute to <html> whenever active profile's skinId changes
+  // Apply skin and lang attributes to <html> whenever active profile changes
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-skin', activeProfile.settings.skinId);
@@ -135,6 +186,19 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
     };
   }, []);
 
+  const stopActiveSessionForProfileChange = useCallback(() => {
+    if (engineRef.current?.isActive()) {
+      engineRef.current.abortGame();
+    }
+    audioService.stopSpeech();
+    setResultModalData(null);
+    setSelectedModalPoem(null);
+    if (viewRef.current === 'arena') {
+      setLastPrimaryTab('home');
+      setView('home');
+    }
+  }, []);
+
   const updateSettings = useCallback(
     (patch: Partial<ProfileSettings>) => {
       const nextState = repository.updateActiveProfile((prof) => {
@@ -178,11 +242,13 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
       engineRef.current.abortGame();
     }
     setResultModalData(null);
+    setBackupImportError(null);
     setView('settings');
   }, []);
 
   const closeSettings = useCallback(() => {
     setResultModalData(null);
+    setBackupImportError(null);
     setView(lastPrimaryTab);
   }, [lastPrimaryTab]);
 
@@ -290,32 +356,213 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
     updateSettings({ showCardHint: !activeProfileRef.current.settings.showCardHint });
   }, [updateSettings]);
 
-  const exportStatsJson = useCallback(() => {
-    const prof = activeProfileRef.current;
-    const exportPayload = {
-      xp: prof.progression.xp,
-      ...prof.matchStats,
-      unlockedBadges: prof.progression.unlockedBadges,
-    };
-    const blob = new Blob([JSON.stringify(exportPayload, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'karuta_lab_stats.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast(translate(prof.settings.lang, 'stats.exportJsonToast'));
+  // --- Multi-Profile Management ---
+  const createProfile = useCallback(
+    (input: CreateProfileInput) => {
+      const prevIds = new Set(Object.keys(appStateRef.current.profiles));
+      if (prevIds.size >= MAX_PROFILES) return;
+
+      stopActiveSessionForProfileChange();
+      const nextState = repository.createProfile(input);
+      setAppState(nextState);
+      setProfileModalOpen(false);
+
+      const created = nextState.profiles[nextState.activeProfileId];
+      if (created && !prevIds.has(created.meta.id)) {
+        setNewlyCreatedProfileId(created.meta.id);
+        onProfileCreatedRef.current?.(created);
+        showToast(
+          translate(created.settings.lang, 'modal.profile.createdToast', {
+            name: created.meta.name,
+          }),
+        );
+      }
+    },
+    [repository, showToast, stopActiveSessionForProfileChange],
+  );
+
+  const clearNewlyCreatedProfile = useCallback(() => {
+    setNewlyCreatedProfileId(null);
+  }, []);
+
+  const updateProfileMeta = useCallback(
+    (profileId: string, patch: UpdateProfileMetaInput) => {
+      const nextState = repository.updateProfileMeta(profileId, patch);
+      setAppState(nextState);
+      const updated = nextState.profiles[profileId];
+      if (updated) {
+        if (profileId === nextState.activeProfileId) {
+          engineRef.current?.syncSettings(updated.settings);
+        }
+        showToast(
+          translate(activeProfileRef.current.settings.lang, 'modal.profile.updatedToast', {
+            name: updated.meta.name,
+          }),
+        );
+      }
+    },
+    [repository, showToast],
+  );
+
+  const switchProfile = useCallback(
+    (profileId: string) => {
+      if (profileId === appStateRef.current.activeProfileId) {
+        setProfileModalOpen(false);
+        return;
+      }
+      stopActiveSessionForProfileChange();
+      const nextState = repository.switchProfile(profileId);
+      setAppState(nextState);
+      setProfileModalOpen(false);
+      const nextProf = nextState.profiles[nextState.activeProfileId];
+      if (nextProf) {
+        showToast(
+          translate(nextProf.settings.lang, 'modal.profile.switchedToast', {
+            name: nextProf.meta.name,
+          }),
+        );
+      }
+    },
+    [repository, showToast, stopActiveSessionForProfileChange],
+  );
+
+  const deleteProfile = useCallback(
+    (profileId: string) => {
+      const currentProfiles = appStateRef.current.profiles;
+      if (Object.keys(currentProfiles).length <= 1) return;
+      const targetName = currentProfiles[profileId]?.meta.name ?? '';
+      if (profileId === appStateRef.current.activeProfileId) {
+        stopActiveSessionForProfileChange();
+      }
+      const nextState = repository.deleteProfile(profileId);
+      setAppState(nextState);
+      const nextActive = nextState.profiles[nextState.activeProfileId];
+      showToast(
+        translate(nextActive?.settings.lang ?? 'ja', 'modal.profile.deletedToast', {
+          name: targetName,
+        }),
+      );
+    },
+    [repository, showToast, stopActiveSessionForProfileChange],
+  );
+
+  // --- JSON Backup Export & Validated Import ---
+  const exportAllBackupJson = useCallback(() => {
+    const state = appStateRef.current;
+    const lang = activeProfileRef.current.settings.lang;
+    const json = serializeAllProfilesBackup(state);
+    const filename = buildBackupFilename('all');
+    triggerJsonDownload(json, filename);
+    showToast(translate(lang, 'settings.data.exportAllToast'));
   }, [showToast]);
 
-  const confirmResetStats = useCallback(() => {
+  const exportActiveProfileJson = useCallback(() => {
+    const prof = activeProfileRef.current;
+    const json = serializeSingleProfileBackup(prof);
+    const filename = buildBackupFilename('single-profile', prof.meta.name);
+    triggerJsonDownload(json, filename);
+    showToast(
+      translate(prof.settings.lang, 'settings.data.exportSingleToast', { name: prof.meta.name }),
+    );
+  }, [showToast]);
+
+  const handleBackupFileSelected = useCallback(async (file: File) => {
     const lang = activeProfileRef.current.settings.lang;
-    const nextState = repository.resetProfileStats(activeProfileRef.current.meta.id);
-    setAppState(nextState);
-    setResetModalOpen(false);
-    showToast(translate(lang, 'stats.resetDoneToast'));
-  }, [repository, showToast]);
+    setBackupImportError(null);
+
+    if (file.size > MAX_BACKUP_BYTES) {
+      setBackupImportError(translate(lang, 'settings.data.importError.FILE_TOO_LARGE'));
+      return;
+    }
+
+    let rawText: string;
+    try {
+      rawText = await file.text();
+    } catch {
+      setBackupImportError(translate(lang, 'settings.data.importError.READ_FAILED'));
+      return;
+    }
+
+    const validation = validateBackupJson(rawText);
+    if (!validation.ok) {
+      setBackupImportError(
+        translate(lang, `settings.data.importError.${validation.errorCode}`),
+      );
+      return;
+    }
+
+    setPendingBackupImport(validation.payload);
+  }, []);
+
+  const cancelBackupImport = useCallback(() => {
+    setPendingBackupImport(null);
+  }, []);
+
+  const confirmBackupImport = useCallback(
+    (singleMode: SingleProfileImportMode = 'add') => {
+      if (!pendingBackupImport) return;
+      stopActiveSessionForProfileChange();
+
+      if (pendingBackupImport.scope === 'all') {
+        const nextState = repository.replaceAllProfiles(pendingBackupImport.state);
+        setAppState(nextState);
+        setPendingBackupImport(null);
+        setBackupImportError(null);
+        const nextActive = nextState.profiles[nextState.activeProfileId];
+        const count = Object.keys(nextState.profiles).length;
+        showToast(
+          translate(nextActive?.settings.lang ?? 'ja', 'settings.data.importDoneAllToast', {
+            count,
+          }),
+        );
+        return;
+      }
+
+      const canAdd = Object.keys(appStateRef.current.profiles).length < MAX_PROFILES;
+      const effectiveMode: SingleProfileImportMode =
+        singleMode === 'add' && canAdd ? 'add' : 'overwrite-active';
+      const nextState = repository.importSingleProfile(
+        pendingBackupImport.profile,
+        effectiveMode,
+      );
+      setAppState(nextState);
+      setPendingBackupImport(null);
+      setBackupImportError(null);
+      const nextActive = nextState.profiles[nextState.activeProfileId];
+      showToast(
+        translate(
+          nextActive?.settings.lang ?? 'ja',
+          effectiveMode === 'add'
+            ? 'settings.data.importDoneAddToast'
+            : 'settings.data.importDoneOverwriteToast',
+          { name: pendingBackupImport.profile.meta.name },
+        ),
+      );
+    },
+    [pendingBackupImport, repository, showToast, stopActiveSessionForProfileChange],
+  );
+
+  // --- Data Reset (Active Profile vs All Data) ---
+  const confirmReset = useCallback(() => {
+    if (resetModalMode === 'profile') {
+      const target = activeProfileRef.current;
+      const nextState = repository.resetProfileStats(target.meta.id);
+      setAppState(nextState);
+      setResetModalMode(null);
+      showToast(
+        translate(target.settings.lang, 'stats.resetProfileDoneToast', {
+          name: target.meta.name,
+        }),
+      );
+    } else if (resetModalMode === 'all') {
+      stopActiveSessionForProfileChange();
+      const nextState = repository.resetAllData();
+      setAppState(nextState);
+      setResetModalMode(null);
+      const nextActive = nextState.profiles[nextState.activeProfileId];
+      showToast(translate(nextActive?.settings.lang ?? 'ja', 'stats.resetAllDoneToast'));
+    }
+  }, [repository, resetModalMode, showToast, stopActiveSessionForProfileChange]);
 
   const closePoemModal = useCallback(() => {
     audioService.stopSpeech();
@@ -323,13 +570,19 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
   }, []);
 
   return {
+    appState,
+    profilesList,
     activeProfile,
     view,
     lastPrimaryTab,
     matchSnapshot,
     resultModalData,
     selectedModalPoem,
-    resetModalOpen,
+    resetModalMode,
+    profileModalOpen,
+    pendingBackupImport,
+    backupImportError,
+    newlyCreatedProfileId,
     toastMessage,
     switchTab,
     openSettings,
@@ -349,9 +602,20 @@ export function useKarutaApp(repository: StorageRepository = defaultStorageRepos
     handleReread,
     handleKaraPass,
     togglePlayHint,
-    exportStatsJson,
-    setResetModalOpen,
-    confirmResetStats,
+    setProfileModalOpen,
+    createProfile,
+    clearNewlyCreatedProfile,
+    updateProfileMeta,
+    switchProfile,
+    deleteProfile,
+    exportAllBackupJson,
+    exportActiveProfileJson,
+    handleBackupFileSelected,
+    cancelBackupImport,
+    confirmBackupImport,
+    setBackupImportError,
+    setResetModalMode,
+    confirmReset,
     setSelectedModalPoem,
     closePoemModal,
     setResultModalData,
