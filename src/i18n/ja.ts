@@ -13,6 +13,7 @@ export const jaDictionary = {
   'header.settingsTitle': '環境・アプリ設定',
   'toast.soundOn': '効果音 ON',
   'toast.soundOff': '効果音 OFF',
+  'profile.defaultName': 'プレイヤー{n}',
 
   // Poet Classes (English slug -> Japanese label)
   'poetClass.emperor': '帝王',
@@ -230,7 +231,8 @@ export const jaDictionary = {
   'settings.data.import.action': 'JSONファイルを選択して復元',
   'settings.data.import.firebaseNote':
     '※バックアップ・復元の対象はこの端末のローカル保存データ（プロフィール・設定・戦績・練習記録）のみです。今後追加予定の全国ランキング用 Firebase 匿名認証 uid（登録済み記録の上書き・削除権）は復元対象外となります。',
-  'settings.data.importError.EMPTY_FILE': '選択されたファイルが空です。バックアップJSONファイルを選択してください。',
+  'settings.data.importError.EMPTY_FILE':
+    '選択されたファイルが空です。バックアップJSONファイルを選択してください。',
   'settings.data.importError.FILE_TOO_LARGE':
     'ファイルサイズが上限（2MB）を超えているため読み込めません。',
   'settings.data.importError.INVALID_JSON':
@@ -392,7 +394,7 @@ export const jaDictionary = {
   'modal.profile.namePlaceholder': '例：ひなた、パパ、プレイヤー2',
   'modal.profile.nameRequiredError': '表示名を1文字以上（空白以外）で入力してください',
   'modal.profile.partnerLegend': '推し歌人アイコン（あとから歌人名鑑で全100首に変更できます）',
-  'modal.profile.currentZukanPartner': '現在設定中：{author}',
+  'modal.profile.currentZukanPartnerBadge': '現在設定中',
   'modal.profile.cancel': 'キャンセル',
   'modal.profile.createSubmit': '作成して切り替える',
   'modal.profile.saveSubmit': '変更を保存',

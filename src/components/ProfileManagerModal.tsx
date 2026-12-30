@@ -96,7 +96,7 @@ export function ProfileManagerModal({
     const nextIdx = profiles.length + 1;
     const defaultPoet = FEATURED_POEMS[profiles.length % FEATURED_POEMS.length];
     setTargetProfileId(null);
-    setDraftName(`プレイヤー${nextIdx}`);
+    setDraftName(t('profile.defaultName', { n: nextIdx }));
     setDraftPartnerId(defaultPoet?.id ?? 17);
     setNameTouched(false);
     setNameError(null);
@@ -415,10 +415,7 @@ export function ProfileManagerModal({
                           <span className="block text-[9px] text-muted truncate">
                             {poet.hasArt
                               ? poet.rarity
-                              : t('modal.profile.currentZukanPartner', { author: '' }).replace(
-                                  '：',
-                                  '',
-                                )}
+                              : t('modal.profile.currentZukanPartnerBadge')}
                           </span>
                         </span>
                       </label>

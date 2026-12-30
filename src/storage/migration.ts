@@ -9,6 +9,7 @@ import {
   TEMPO_IDS,
 } from '../data/poems';
 import { sanitizeKaraCount } from '../domain/deckBuilder';
+import { translate } from '../i18n';
 import type {
   AppStorageStateV3,
   BadgeId,
@@ -32,7 +33,7 @@ import type {
 } from '../types/models';
 
 export const DEFAULT_PROFILE_ID = 'default';
-export const DEFAULT_PROFILE_NAME = 'プレイヤー1';
+export const DEFAULT_PROFILE_NAME = translate('ja', 'profile.defaultName', { n: 1 });
 export const MAX_PROFILES = 5;
 export const MAX_PROFILE_NAME_LENGTH = 20;
 export const MAX_IMPORT_PROFILE_NAME_LENGTH = 32;
@@ -156,13 +157,14 @@ export function createDefaultProfile(options?: {
   partnerPoemId?: number;
 }): ProfileData {
   const id = options?.id ?? DEFAULT_PROFILE_ID;
+  const lang = options?.lang ?? detectBrowserLanguage();
+  const defaultNameForLang = translate(lang, 'profile.defaultName', { n: 1 });
   const name = sanitizeProfileName(
-    options?.name ?? DEFAULT_PROFILE_NAME,
+    options?.name ?? defaultNameForLang,
     MAX_IMPORT_PROFILE_NAME_LENGTH,
-    DEFAULT_PROFILE_NAME,
+    defaultNameForLang,
   );
   const createdAt = options?.nowIso ?? new Date().toISOString();
-  const lang = options?.lang ?? detectBrowserLanguage();
   return {
     meta: { id, name, createdAt },
     settings: createDefaultSettings(lang, options?.partnerPoemId),
@@ -176,11 +178,12 @@ export function createDefaultAppStateV3(options?: {
   nowIso?: string;
   lang?: LanguageCode;
 }): AppStorageStateV3 {
+  const lang = options?.lang ?? detectBrowserLanguage();
   const profile = createDefaultProfile({
     id: DEFAULT_PROFILE_ID,
-    name: DEFAULT_PROFILE_NAME,
+    name: translate(lang, 'profile.defaultName', { n: 1 }),
     nowIso: options?.nowIso,
-    lang: options?.lang,
+    lang,
   });
   return {
     schemaVersion: 3,
@@ -475,7 +478,7 @@ export function migrateLegacyV1OrV2ToV3(
   const profile: ProfileData = {
     meta: {
       id: DEFAULT_PROFILE_ID,
-      name: DEFAULT_PROFILE_NAME,
+      name: translate(settings.lang, 'profile.defaultName', { n: 1 }),
       createdAt: nowIso,
     },
     settings,
@@ -500,20 +503,6 @@ function sanitizeProfileV3(
 ): ProfileData | null {
   if (!isRecord(rawProfile)) return null;
 
-  const rawMeta = isRecord(rawProfile.meta) ? rawProfile.meta : {};
-  const meta: ProfileMeta = {
-    id: profileId,
-    name: sanitizeProfileName(
-      rawMeta.name,
-      MAX_IMPORT_PROFILE_NAME_LENGTH,
-      DEFAULT_PROFILE_NAME,
-    ),
-    createdAt:
-      typeof rawMeta.createdAt === 'string' && rawMeta.createdAt.length > 0
-        ? rawMeta.createdAt
-        : options.nowIso,
-  };
-
   const matchStats = sanitizeMatchStats(rawProfile.matchStats);
   const hasPlayedBefore = matchStats.totalGames > 0;
 
@@ -521,6 +510,18 @@ function sanitizeProfileV3(
     fallbackLang: options.fallbackLang,
     defaultAllUnlocked: hasPlayedBefore,
   });
+
+  const rawMeta = isRecord(rawProfile.meta) ? rawProfile.meta : {};
+  const fallbackName = translate(settings.lang, 'profile.defaultName', { n: 1 });
+  const meta: ProfileMeta = {
+    id: profileId,
+    name: sanitizeProfileName(rawMeta.name, MAX_IMPORT_PROFILE_NAME_LENGTH, fallbackName),
+    createdAt:
+      typeof rawMeta.createdAt === 'string' && rawMeta.createdAt.length > 0
+        ? rawMeta.createdAt
+        : options.nowIso,
+  };
+
   const training = sanitizeTrainingData(rawProfile.training);
   const progression = sanitizeProgression(rawProfile.progression, {
     defaultOnboardingDone: hasPlayedBefore,

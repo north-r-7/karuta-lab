@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 import type { AppStorageStateV3, ProfileData } from '../types/models';
 import {
   createDefaultAppStateV3,
@@ -191,13 +192,14 @@ export class LocalStorageAdapter implements StorageRepository {
     }
 
     const nextId = this.generateProfileId(state.profiles);
-    const fallbackName = `プレイヤー${existingIds.length + 1}`;
+    const lang = detectBrowserLanguage(this.navigatorLang);
+    const fallbackName = translate(lang, 'profile.defaultName', { n: existingIds.length + 1 });
     const cleanName = sanitizeProfileName(input.name, MAX_PROFILE_NAME_LENGTH, fallbackName);
     const newProfile = createDefaultProfile({
       id: nextId,
       name: cleanName,
       nowIso: this.nowProvider(),
-      lang: detectBrowserLanguage(this.navigatorLang),
+      lang,
       partnerPoemId: input.partnerPoemId,
     });
 

@@ -4,7 +4,8 @@
 - 完了日: （doneのみ記入）
 - 対象ブランチ: feature/local-multi-profile-and-backup
 - 関連コミット:
-  - 9d2bbf feat(profile): add local multi-profile switching and JSON backup restore
+  - `a9d2bbf` feat(profile): add local multi-profile switching and JSON backup restore
+  - `61e532d` docs(backlog): record implementation commit hash
 - 関連タスク:
   - [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)
   - [2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)
@@ -46,7 +47,60 @@
   - 設定画面「プロフィール・データ管理」セクションにて、破損 JSON ファイル選択時にインライン `role="alert"` エラーが表示され既存データが保護されること、および正常なバックアップ JSON 選択時に `BackupImportConfirmModal` 経由で新規枠追加／上書き復元が行えること、Firebase 匿名認証 `uid` 非復元の注記が表示されていることを確認。
   - 全4スキン（`tatami` / `sakura` / `cyber` / `pastel`）および小型スマホ幅（`360x800`）〜デスクトップ幅（`1280x900`）でホーム・プロフィールモーダル・設定画面を検査し、横スクロールや崩れゼロ（すべて `innerWidth: 360, scrollWidth: 360`）を確認。
 - **`docs/` 全 Markdown 相対リンク検証**: 全24ファイルを検査し、リンク切れ 0 件を確認。
+- **2026-12-30 レビュー指摘（`61e532d`）の `[Minor]` 4件への対応**:
+  1. `docs/backlog/in-progress/2026-12-29_local-multi-profile-and-backup.md`: 「関連コミット」欄に混入していた BEL 制御文字（`0x07`）を除去して `` `a9d2bbf` `` に修正し、`` `61e532d` `` および本修正コミットを追記。
+  2. `src/i18n/ja.ts` / `src/components/ProfileManagerModal.tsx` / `src/storage/localStorageAdapter.ts` / `src/storage/migration.ts`: 既定プロフィール名テンプレートを i18n 辞書キー `'profile.defaultName'`（`'プレイヤー{n}'`）へ切り出し、`t()` / `translate(lang, ...)` 経由で解決するよう統一。
+  3. `src/i18n/ja.ts` / `src/components/ProfileManagerModal.tsx`: 全角コロン置換（`.replace('：', '')`）を廃止し、専用 i18n キー `'modal.profile.currentZukanPartnerBadge'`（`'現在設定中'`）を使用（あわせて `BackupImportConfirmModal` の日時ロケールも `lang` 連動に改善）。
+  4. `src/hooks/useKarutaApp.ts`: `triggerJsonDownload` で `<a style="display:none">` を `document.body` に一時追加してクリック後に削除し、`URL.revokeObjectURL(url)` を `setTimeout(..., 1000)` で遅延実行する方式に修正（アンマウント時の `clearTimeout` ＋即時 `revokeObjectURL` クリーンアップも実装）。
+  - 修正後に `npm test`（25/25 パス）および `npm run build`（警告・エラーなし）を再検証済み。
 
 ## メモ・未解決事項
 - 先行タスク [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md) で定義した `StorageRepository` の複数プロフィールスキーマの上に UI とインポート検証ロジックを実装する。
 - **責務分担**: 新規プロフィール作成時の「初心者／経験者モード選択」および「キッズ向け初期プリセット（ひらがなON・ゆっくり・ヒントON）」の適用は後続の [2026-12-29_tutorial-and-progressive-feature-unlock.md](../todo/2026-12-29_tutorial-and-progressive-feature-unlock.md) が担当する。本タスクではプロフィール作成UI（名前・アイコン）と、作成直後にオンボーディング処理を差し込めるフック（`useKarutaApp` の `onProfileCreated` / `newlyCreatedProfileId` / `clearNewlyCreatedProfile`）までを用意済み。
+
+
+## レビュー結果（Claude / 2026-12-30 / 61e532d）
+
+VERDICT: PASS
+ACTION_REQUIRED: YES
+
+### 概要
+- 確認ブランチ: feature/local-multi-profile-and-backup
+- コミット: 61e532d（a9d2bbf feat + 61e532d docs）
+- 判定: VERDICT: PASS / ACTION_REQUIRED: YES
+- 判定理由: Blocker/Major はなし。`npm test`（25件）・`npm run build` は成功。ただし未対応の Minor が 4 件あり、修正または `docs/backlog/todo/` への起票が必要。
+
+---
+
+### 指摘事項一覧
+
+#### [Blocker]
+- なし
+
+#### [Major]
+- なし
+
+#### [Minor]
+- ファイル:行番号: `docs/backlog/in-progress/2026-12-29_local-multi-profile-and-backup.md:7`
+  - 理由: 関連コミット行の先頭に制御文字 BEL（0x07）が混入している（`a9d2bbf` の `\a` がエスケープ解釈されたもの）。また 61e532d が関連コミットに未記載。
+  - 状態: 未対応（要修正）
+- ファイル:行番号: `src/components/ProfileManagerModal.tsx:99`、`src/storage/localStorageAdapter.ts:194`
+  - 理由: 既定のプロフィール名 `プレイヤー{n}` が日本語ハードコードで、`t()` を経由していない（英語設定でも日本語になる）。AGENTS の i18n 方針に反する。
+  - 状態: 未対応（要修正または `docs/backlog/todo/` への起票が必要）
+- ファイル:行番号: `src/components/ProfileManagerModal.tsx:416-421`
+  - 理由: `t('modal.profile.currentZukanPartner', { author: '' }).replace('：', '')` は、翻訳文字列から全角コロンを除去する脆い実装。言語を追加すると壊れる。専用の i18n キーにすべき。
+  - 状態: 未対応（要修正または `docs/backlog/todo/` への起票が必要）
+- ファイル:行番号: `src/hooks/useKarutaApp.ts:76`
+  - 理由: `URL.revokeObjectURL(url)` を `a.click()` の直後に同期で呼んでいる。ブラウザによってはダウンロード開始前に URL が無効化される恐れがある。`setTimeout` で遅延 revoke し、`a` を DOM に追加／削除するのが安全。
+  - 状態: 未対応（要修正または `docs/backlog/todo/` への起票が必要）
+
+---
+
+### 検証チェックリスト（確認した観点）
+- [x] 受け入れ条件の充足: 全項目が実装され、テストとコードで裏付けを確認。最大5枠、最後の1枠の削除不可、プロフィール別データ分離、現プロフィールのみ初期化と全初期化の区別を確認。
+- [x] 前回指摘および Minor 指摘の解消・バックログ化確認: 初回レビューのため前回指摘なし。今回の Minor は上記のとおり未対応。
+- [x] ビルド・テスト整合性: `npm test` 6スイート25テスト成功、`npm run build` 成功（警告なし）。外部 CDN 依存の混入なし。
+- [x] ゲーム状態管理・タイマー／音声: プロフィール切替・全データ復元・全初期化時に `stopActiveSessionForProfileChange` で対局を中断し、音声停止とモーダル閉鎖を行っている。トーストのタイマーは既存のクリア処理を維持。
+- [x] 競技かるたロジック・計測: 本差分は対象外。`cardCount + karaCount <= 100` と `assistUsed` の型検証はバックアップ検証に含まれている。
+- [x] StorageRepository・マイグレーション・空状態: UI から `localStorage` を直接参照していない。v2/v1 は非破壊保持し、全初期化でのみ v3/v2/v1 を削除。破損 JSON・サイズ超過（2MB）・6枠以上・`__proto__`・制御文字・範囲外数値を拒否し、`replaceAllProfiles` でも再サニタイズする二重防御になっている。
+- [x] UI・i18n・アクセシビリティ・安全性: ネイティブ `<dialog>` の `ModalDialog` 経由で Escape クローズに対応。`dangerouslySetInnerHTML` の使用なし、プロフィール名はプレーンテキストで描画。i18n の例外は上記 Minor のとおり。

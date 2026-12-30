@@ -66,16 +66,6 @@ const INITIAL_MATCH_SNAPSHOT: MatchViewSnapshot = {
   result: null,
 };
 
-function triggerJsonDownload(jsonText: string, filename: string): void {
-  const blob = new Blob([jsonText], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 export function useKarutaApp(
   repository: StorageRepository = defaultStorageRepository,
   options?: UseKarutaAppOptions,
@@ -96,6 +86,9 @@ export function useKarutaApp(
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const downloadCleanupsRef = useRef<
+    Array<{ timerId: ReturnType<typeof setTimeout>; url: string }>
+  >([]);
   const engineRef = useRef<MatchSessionEngine | null>(null);
   const onProfileCreatedRef = useRef(options?.onProfileCreated);
   onProfileCreatedRef.current = options?.onProfileCreated;
@@ -131,7 +124,27 @@ export function useKarutaApp(
     }, 2600);
   }, []);
 
-  // Apply skin and lang attributes to <html> whenever active profile changes
+  const triggerJsonDownload = useCallback((jsonText: string, filename: string) => {
+    const blob = new Blob([jsonText], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    const timerId = setTimeout(() => {
+      URL.revokeObjectURL(url);
+      downloadCleanupsRef.current = downloadCleanupsRef.current.filter(
+        (entry) => entry.timerId !== timerId,
+      );
+    }, 1000);
+    downloadCleanupsRef.current.push({ timerId, url });
+  }, []);
+
+  // Apply skin attribute to <html> whenever active profile changes
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-skin', activeProfile.settings.skinId);
@@ -176,12 +189,17 @@ export function useKarutaApp(
     });
   }, [repository]);
 
-  // Cleanup timers and speech on unmount
+  // Cleanup timers, pending blob URL revocations, and speech on unmount
   useEffect(() => {
     return () => {
       if (toastTimerRef.current !== null) {
         clearTimeout(toastTimerRef.current);
       }
+      for (const entry of downloadCleanupsRef.current) {
+        clearTimeout(entry.timerId);
+        URL.revokeObjectURL(entry.url);
+      }
+      downloadCleanupsRef.current = [];
       engineRef.current?.dispose();
     };
   }, []);
@@ -454,7 +472,7 @@ export function useKarutaApp(
     const filename = buildBackupFilename('all');
     triggerJsonDownload(json, filename);
     showToast(translate(lang, 'settings.data.exportAllToast'));
-  }, [showToast]);
+  }, [showToast, triggerJsonDownload]);
 
   const exportActiveProfileJson = useCallback(() => {
     const prof = activeProfileRef.current;
@@ -464,7 +482,7 @@ export function useKarutaApp(
     showToast(
       translate(prof.settings.lang, 'settings.data.exportSingleToast', { name: prof.meta.name }),
     );
-  }, [showToast]);
+  }, [showToast, triggerJsonDownload]);
 
   const handleBackupFileSelected = useCallback(async (file: File) => {
     const lang = activeProfileRef.current.settings.lang;

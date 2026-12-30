@@ -6,7 +6,7 @@ import { useTranslation } from '../i18n';
 import type { ValidatedBackupPayload } from '../storage/backupService';
 import { MAX_PROFILES } from '../storage/migration';
 import type { SingleProfileImportMode } from '../storage/storageRepository';
-import type { ProfileData } from '../types/models';
+import type { LanguageCode, ProfileData } from '../types/models';
 import { ModalDialog } from './ModalDialog';
 import { PoetAvatar } from './PoetAvatar';
 
@@ -18,11 +18,11 @@ interface BackupImportConfirmModalProps {
   onConfirm: (singleMode: SingleProfileImportMode) => void;
 }
 
-function formatDateTime(iso: string | null): string | null {
+function formatDateTime(iso: string | null, lang: LanguageCode): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleString('ja-JP');
+  return d.toLocaleString(lang === 'en' ? 'en-US' : 'ja-JP');
 }
 
 export function BackupImportConfirmModal({
@@ -32,7 +32,7 @@ export function BackupImportConfirmModal({
   onCancel,
   onConfirm,
 }: BackupImportConfirmModalProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const baseId = useId();
   const titleId = `${baseId}-title`;
   const addRadioId = `${baseId}-mode-add`;
@@ -58,7 +58,7 @@ export function BackupImportConfirmModal({
       : [payload.profile]
     : [];
 
-  const exportedAtLabel = payload ? formatDateTime(payload.exportedAt) : null;
+  const exportedAtLabel = payload ? formatDateTime(payload.exportedAt, lang) : null;
   const remainSlots = Math.max(0, MAX_PROFILES - currentProfileCount);
 
   return (
