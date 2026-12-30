@@ -44,3 +44,15 @@
    - `[Minor]` 指摘のみの場合、Claude は `VERDICT: PASS` を出力するが、**当該 `[Minor]` 指摘を修正するか、動作に影響しない改善として次回以降のタスク用に `docs/backlog/todo/` へ起票・追記し、Claude の再レビューで未対応指摘がなくなる（`VERDICT: PASS` かつ `ACTION_REQUIRED: NO`）までは、`docs/backlog/done/` への移動は行わずレビューを継続する**
 7. Claude レビューで `VERDICT: PASS` かつ `ACTION_REQUIRED: NO` が確認されたら、バックログファイルの「完了日」「関連コミット」を記入し、`git mv` で `docs/backlog/in-progress/` から `docs/backlog/done/` へ移動して最終コミットを行う
 8. リモートへのプッシュ（`git push`）と `main` へのマージ（`git merge --no-ff`）は自律的に行わず、必ずオーナーの承認・指示のもとで行う
+
+---
+
+## 4. 例外運用：Claude レビュー待機時の `staging` ブランチ運用
+Claude モデルの利用上限等により即時レビューができない場合、`main` をレビュー済み状態に保ったまま開発・実機確認を継続するため、以下の `staging` 暫定運用を適用する。
+
+1. **ブランチ作成元**: タスク着手時は最新の `staging` から作業用ブランチ（`feature/<機能名>` / `fix/<不具合内容>`）を作成する
+2. **実装〜動作確認の統合**: 実装・`npm test`・`npm run build`・ローカル確認・`docs/SPEC.md` 更新・バックログ検証結果追記まで完了してコミットした後、**バックログファイルは `docs/backlog/in-progress/` のまま**（`done/` へ移動せず）オーナーの承認のもと `staging` へ `--no-ff` マージ＆`git push origin staging` する
+3. **GitHub Pages での実機確認**: GitHub Actions の `Build, Test & Deploy to GitHub Pages` を `workflow_dispatch` で `staging` ブランチを指定して手動実行し、動作確認を行う
+4. **制限解除後のまとめレビューと `main` 反映**:
+   - Claude 制限解除後、`staging` ブランチ上で `git diff main...HEAD`（またはマージ単位）および `docs/backlog/in-progress/` 配下の未レビュータスクを対象にまとめてレビューを受ける
+   - 指摘事項は `staging`（または修正ブランチ → `staging`）で修正・再レビューを行い、対象タスクすべてで `VERDICT: PASS` かつ `ACTION_REQUIRED: NO` を確認した時点で `in-progress/` → `done/` へ `git mv`・最終コミットし、オーナー承認のもと `staging` を `main` へマージ＆Push する
