@@ -40,3 +40,8 @@ GitHub Pages 等を通じてスマホやタブレットから親子で気軽に�
 - **【要件定義確定方針（[REQUIREMENTS.md](../../REQUIREMENTS.md)）】**:
   - React + TypeScript + Vite 基盤（[2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)）および設定分離（[2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)）と連動し、モバイル幅では **主要4タブ（ホーム / 練習 / スタッツ / 歌人名鑑）を下部固定ボトムナビ（セーフエリア対応）＋ ヘッダー右上にプロフィール切替・音量・設定ギアアイコン** とし、対局・練習プレイ中は専用アリーナ画面に集中表示する構成とする。
 - 実機（iOS Safari / Android Chrome）特有の挙動（アドレスバーによる `100dvh` 制御、セーフエリア、縦書き `writing-mode: vertical-rl` の描画差など）も着手時に確認する。
+- **対局画面のボトムナビ扱い**: 対局画面（`PlayArenaView`）表示中は下部ボトムナビを非表示とし、場札エリアの高さを最大化する。
+- **関連バックログ（対局画面改善シリーズ）**: 対局アリーナ画面の改修は以下の3タスクへ分割・独立起票済み。
+  1. [2026-12-30_karuta-card-hiragana-only.md](./2026-12-30_karuta-card-hiragana-only.md)（取札ひらがな固定と設定整理）
+  2. [2026-12-30_play-arena-no-scroll-viewport-layout.md](./2026-12-30_play-arena-no-scroll-viewport-layout.md)（1画面完結レイアウト・オーバーレイ化・スロット固定・スマホ上限）
+  3. [2026-12-30_play-arena-enemy-self-zone-layout.md](./2026-12-30_play-arena-enemy-self-zone-layout.md)（敵陣・自陣の競技かるた風配置・敵陣逆さ表示オプション）

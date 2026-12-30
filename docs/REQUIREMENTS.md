@@ -148,23 +148,26 @@ flowchart LR
 
 ---
 
-## 4. 開発ロードマップ（Phase 0〜4 全16タスク）
+## 4. 開発ロードマップ（Phase 0〜4 全19タスク）
 
 | フェーズ | 順序 | バックログタスク | 主な内容・狙い |
 | :--- | :---: | :--- | :--- |
 | **Phase 0: 技術基盤移行** | 1 | [2026-12-29_react-ts-vite-foundation.md](./backlog/done/2026-12-29_react-ts-vite-foundation.md) | React(TS)+Vite+Tailwind+Vitest移行、CDN脱却、`assets/`外部化、`StorageRepository`（v2→v3マイグレーション＆複数プロフィールスキーマ）、`i18n`土台、GitHub Actions Pages配信 |
 | **Phase 1: UX基盤 & 入口整備** | 2 | [2026-12-28_settings-section-and-skin-migration.md](./backlog/done/2026-12-28_settings-section-and-skin-migration.md) | 4タブ＋右上「設定」ギア構造の確立、スキン・アシスト・データ管理の設定画面集約、ホーム画面スリム化 |
 | **Phase 1: UX基盤 & 入口整備** | 3 | [2026-12-29_local-multi-profile-and-backup.md](./backlog/todo/2026-12-29_local-multi-profile-and-backup.md) | 親子共用プロフィール切替UI（最大5枠）＋ JSONバックアップ出力・インポート復元機能 |
-| **Phase 1: UX基盤 & 入口整備** | 4 | [2026-12-28_mobile-responsive-ui.md](./backlog/todo/2026-12-28_mobile-responsive-ui.md) | モバイル下部ボトムナビ、スマホ幅での場札グリッド（5〜100枚×縦横）・グラフ・モーダルの完全レスポンシブ最適化 |
-| **Phase 1: UX基盤 & 入口整備** | 5 | [2026-12-29_tutorial-and-progressive-feature-unlock.md](./backlog/todo/2026-12-29_tutorial-and-progressive-feature-unlock.md) | 初回「初心者（5枚チュートリアル＆対局難易度段階解放）／経験者（全解放）」選択＆アンロック導線 |
-| **Phase 2: 練習コア & ランキング** | 6 | [2026-12-28_shimo-and-kimariji-memorization-mode.md](./backlog/todo/2026-12-28_shimo-and-kimariji-memorization-mode.md) | 「練習」タブ本格稼働、決まり字⇄下の句フラッシュカード＆選択クイズ練習モード |
-| **Phase 2: 練習コア & ランキング** | 7 | [2026-12-28_fudanagashi-time-attack-mode.md](./backlog/todo/2026-12-28_fudanagashi-time-attack-mode.md) | 札流し100首（および各セット）高速タイムアタック・詰まった札復習・自己ベスト記録 |
-| **Phase 2: 練習コア & ランキング** | 8 | [2026-12-29_mnemonic-goroawase-for-memorization.md](./backlog/todo/2026-12-29_mnemonic-goroawase-for-memorization.md) | オリジナル語呂合わせ段階データ＋ユーザー編集「マイ語呂合わせ」メモ（暗記モード＆名鑑連動） |
-| **Phase 2: 練習コア & ランキング** | 9 | [2026-12-29_firebase-anonymous-national-ranking.md](./backlog/todo/2026-12-29_firebase-anonymous-national-ranking.md) | Firebase匿名認証＋定型称号組み合わせ・推し歌人アイコンによる全国参考ランキング（札流し100首タイム等） |
-| **Phase 3: 世界観・継続体験** | 10 | [2026-12-28_poet-stories-and-mission-progression.md](./backlog/todo/2026-12-28_poet-stories-and-mission-progression.md) | 歌人ストーリー＆和歌クイズ（段階拡充）＋競技かるたプレイミッション＆報酬ポイント付与 |
-| **Phase 3: 世界観・継続体験** | 11 | [2026-12-28_playstyle-character-diagnosis.md](./backlog/todo/2026-12-28_playstyle-character-diagnosis.md) | オリジナル競技かるた打ち筋タイプ診断（質問診断＋実戦スタッツ自動診断）＆相性歌人・練習提案 |
-| **Phase 3: 世界観・継続体験** | 12 | [2026-12-28_ogura-hyakunin-isshu-card-style.md](./backlog/todo/2026-12-28_ogura-hyakunin-isshu-card-style.md) | 小倉百人一首（伝統和風・和紙金箔フレーム＋絵札段階対応）カードデザイン切替 |
-| **Phase 3: 世界観・継続体験** | 13 | [2026-12-28_missing-poet-character-illustrations.md](./backlog/todo/2026-12-28_missing-poet-character-illustrations.md) | 未作成92名の現代風歌人イラストのバッチ別段階追加（SSR→五色別など、他フェーズと並行進行可） |
-| **Phase 4: 大型拡張・グローバル** | 14 | [2026-12-28_gacha-and-cosmetic-collection-system.md](./backlog/todo/2026-12-28_gacha-and-cosmetic-collection-system.md) | **無償ポイント限定**のガチャ演出・歌人カード豪華枠・アイコン＆フレーム収集（ランキング表示連動） |
-| **Phase 4: 大型拡張・グローバル** | 15 | [2026-12-29_english-localization-i18n.md](./backlog/todo/2026-12-29_english-localization-i18n.md) | 英語UI辞書完遂・全100首ローマ字札補助・歌人名＆現代語訳の英語ローカライズ公開 |
-| **Phase 4: 大型拡張・グローバル** | 16 | [2026-12-28_competitive-karuta-recitation-audio.md](./backlog/todo/2026-12-28_competitive-karuta-recitation-audio.md) | 権利クリアな競技かるた公式風読み上げ音源の調達・序歌・決まり字タイムスタンプ同期再生 |
+| **Phase 1: UX基盤 & 入口整備** | 4 | [2026-12-28_mobile-responsive-ui.md](./backlog/todo/2026-12-28_mobile-responsive-ui.md) | モバイル下部ボトムナビ（対局中は非表示）、ホーム画面1画面完結ロビー＋ルール変更ボトムシート、グラフ・モーダル等の全体レスポンシブ最適化 |
+| **Phase 1: UX基盤 & 入口整備** | 5 | [2026-12-30_karuta-card-hiragana-only.md](./backlog/todo/2026-12-30_karuta-card-hiragana-only.md) | 対局画面改善 1/3：競技かるた準拠の取札ひらがな固定、札上ヒント棚卸し、`hiraganaOnly` 設定の役割整理＆全100首データテスト |
+| **Phase 1: UX基盤 & 入口整備** | 6 | [2026-12-30_play-arena-no-scroll-viewport-layout.md](./backlog/todo/2026-12-30_play-arena-no-scroll-viewport-layout.md) | 対局画面改善 2/3：`100dvh` 1画面完結レイアウト、カットイン／トーストのオーバーレイ化、スロット固定、端末サイズ別枚数上限＆純粋関数テスト |
+| **Phase 1: UX基盤 & 入口整備** | 7 | [2026-12-30_play-arena-enemy-self-zone-layout.md](./backlog/todo/2026-12-30_play-arena-enemy-self-zone-layout.md) | 対局画面改善 3/3：敵陣・自陣（競技かるた風・PC50枚3段×2陣営）配置、敵陣逆さ表示（180度回転）オプション |
+| **Phase 1: UX基盤 & 入口整備** | 8 | [2026-12-29_tutorial-and-progressive-feature-unlock.md](./backlog/todo/2026-12-29_tutorial-and-progressive-feature-unlock.md) | 初回「初心者（5枚チュートリアル＆対局難易度段階解放）／経験者（全解放）」選択＆アンロック導線 |
+| **Phase 2: 練習コア & ランキング** | 9 | [2026-12-28_shimo-and-kimariji-memorization-mode.md](./backlog/todo/2026-12-28_shimo-and-kimariji-memorization-mode.md) | 「練習」タブ本格稼働、決まり字⇄下の句フラッシュカード＆選択クイズ練習モード |
+| **Phase 2: 練習コア & ランキング** | 10 | [2026-12-28_fudanagashi-time-attack-mode.md](./backlog/todo/2026-12-28_fudanagashi-time-attack-mode.md) | 札流し100首（および各セット）高速タイムアタック・詰まった札復習・自己ベスト記録 |
+| **Phase 2: 練習コア & ランキング** | 11 | [2026-12-29_mnemonic-goroawase-for-memorization.md](./backlog/todo/2026-12-29_mnemonic-goroawase-for-memorization.md) | オリジナル語呂合わせ段階データ＋ユーザー編集「マイ語呂合わせ」メモ（暗記モード＆名鑑連動） |
+| **Phase 2: 練習コア & ランキング** | 12 | [2026-12-29_firebase-anonymous-national-ranking.md](./backlog/todo/2026-12-29_firebase-anonymous-national-ranking.md) | Firebase匿名認証＋定型称号組み合わせ・推し歌人アイコンによる全国参考ランキング（札流し100首タイム等） |
+| **Phase 3: 世界観・継続体験** | 13 | [2026-12-28_poet-stories-and-mission-progression.md](./backlog/todo/2026-12-28_poet-stories-and-mission-progression.md) | 歌人ストーリー＆和歌クイズ（段階拡充）＋競技かるたプレイミッション＆報酬ポイント付与 |
+| **Phase 3: 世界観・継続体験** | 14 | [2026-12-28_playstyle-character-diagnosis.md](./backlog/todo/2026-12-28_playstyle-character-diagnosis.md) | オリジナル競技かるた打ち筋タイプ診断（質問診断＋実戦スタッツ自動診断）＆相性歌人・練習提案 |
+| **Phase 3: 世界観・継続体験** | 15 | [2026-12-28_ogura-hyakunin-isshu-card-style.md](./backlog/todo/2026-12-28_ogura-hyakunin-isshu-card-style.md) | 小倉百人一首（伝統和風・和紙金箔フレーム＋絵札段階対応）カードデザイン切替 |
+| **Phase 3: 世界観・継続体験** | 16 | [2026-12-28_missing-poet-character-illustrations.md](./backlog/todo/2026-12-28_missing-poet-character-illustrations.md) | 未作成92名の現代風歌人イラストのバッチ別段階追加（SSR→五色別など、他フェーズと並行進行可） |
+| **Phase 4: 大型拡張・グローバル** | 17 | [2026-12-28_gacha-and-cosmetic-collection-system.md](./backlog/todo/2026-12-28_gacha-and-cosmetic-collection-system.md) | **無償ポイント限定**のガチャ演出・歌人カード豪華枠・アイコン＆フレーム収集（ランキング表示連動） |
+| **Phase 4: 大型拡張・グローバル** | 18 | [2026-12-29_english-localization-i18n.md](./backlog/todo/2026-12-29_english-localization-i18n.md) | 英語UI辞書完遂・全100首ローマ字札補助・歌人名＆現代語訳の英語ローカライズ公開 |
+| **Phase 4: 大型拡張・グローバル** | 19 | [2026-12-28_competitive-karuta-recitation-audio.md](./backlog/todo/2026-12-28_competitive-karuta-recitation-audio.md) | 権利クリアな競技かるた公式風読み上げ音源の調達・序歌・決まり字タイムスタンプ同期再生 |
