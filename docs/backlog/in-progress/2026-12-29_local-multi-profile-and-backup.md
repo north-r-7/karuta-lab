@@ -6,6 +6,7 @@
 - 関連コミット:
   - `a9d2bbf` feat(profile): add local multi-profile switching and JSON backup restore
   - `61e532d` docs(backlog): record implementation commit hash
+  - `e509fb3` fix(profile): address review minor findings on i18n keys and blob URL revoke
 - 関連タスク:
   - [2026-12-29_react-ts-vite-foundation.md](../done/2026-12-29_react-ts-vite-foundation.md)
   - [2026-12-28_settings-section-and-skin-migration.md](../done/2026-12-28_settings-section-and-skin-migration.md)
