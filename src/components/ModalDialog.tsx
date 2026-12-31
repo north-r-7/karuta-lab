@@ -6,6 +6,7 @@ interface ModalDialogProps {
   labelledBy: string;
   lightDismiss?: boolean;
   maxWidthClass?: string;
+  variant?: 'center' | 'bottom-sheet';
   children: ReactNode;
 }
 
@@ -15,6 +16,7 @@ export function ModalDialog({
   labelledBy,
   lightDismiss = false,
   maxWidthClass = 'max-w-md',
+  variant = 'center',
   children,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -47,6 +49,11 @@ export function ModalDialog({
   const supportsClosedBy =
     typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
 
+  const shellClassName =
+    variant === 'bottom-sheet'
+      ? `dialog-bottom-sheet w-full sm:w-[calc(100%-1.5rem)] ${maxWidthClass} rounded-t-3xl sm:rounded-3xl overflow-visible`
+      : `w-[calc(100%-1.5rem)] ${maxWidthClass} rounded-3xl overflow-visible`;
+
   return (
     <dialog
       ref={dialogRef}
@@ -76,7 +83,7 @@ export function ModalDialog({
         }
         pressedOutsideRef.current = false;
       }}
-      className={`w-[calc(100%-1.5rem)] ${maxWidthClass} rounded-3xl overflow-visible`}
+      className={shellClassName}
     >
       {open ? children : null}
     </dialog>

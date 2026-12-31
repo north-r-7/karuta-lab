@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { BackupImportConfirmModal } from './components/BackupImportConfirmModal';
 import { Header } from './components/Header';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { PoemDetailModal } from './components/PoemDetailModal';
 import { ProfileManagerModal } from './components/ProfileManagerModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { ResultModal } from './components/ResultModal';
 import { getPoemById } from './data/poems';
+import { shouldShowMobileBottomNav } from './domain/mobileUiHelpers';
 import { useKarutaApp } from './hooks/useKarutaApp';
 import { I18nContext, useCreateI18nValue } from './i18n';
 import { HomeView } from './views/HomeView';
@@ -19,6 +21,7 @@ const StatsView = lazy(() => import('./views/StatsView'));
 export function App() {
   const app = useKarutaApp();
   const i18nValue = useCreateI18nValue(app.activeProfile.settings.lang);
+  const hasBottomNav = shouldShowMobileBottomNav(app.view);
 
   return (
     <I18nContext.Provider value={i18nValue}>
@@ -32,7 +35,13 @@ export function App() {
         onToggleSettings={app.toggleSettings}
       />
 
-      <main className="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
+      <main
+        className={`max-w-6xl mx-auto px-3 sm:px-5 pt-3 sm:pt-5 ${
+          hasBottomNav
+            ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-10'
+            : 'pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]'
+        }`}
+      >
         {app.view === 'home' && (
           <HomeView
             profile={app.activeProfile}
@@ -43,6 +52,7 @@ export function App() {
             onOpenZukan={() => app.switchTab('zukan')}
             onOpenSettings={app.openSettings}
             onStartGame={app.startGameFromHome}
+            onStartSoloPractice={app.startSoloPractice}
           />
         )}
 
@@ -102,6 +112,8 @@ export function App() {
           />
         )}
       </main>
+
+      <MobileBottomNav activeView={app.view} onSelectTab={app.switchTab} />
 
       <ResultModal
         result={app.resultModalData}
@@ -164,7 +176,11 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-gray-900 text-white text-xs font-bold shadow-lg max-w-[90vw] text-center"
+          className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-gray-900 text-white text-xs font-bold shadow-lg max-w-[90vw] text-center ${
+            hasBottomNav
+              ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-5'
+              : 'bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))]'
+          }`}
         >
           {app.toastMessage}
         </div>

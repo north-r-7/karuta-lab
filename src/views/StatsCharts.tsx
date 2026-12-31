@@ -34,6 +34,16 @@ interface StatsChartsProps {
   skinId: SkinId;
 }
 
+const FULL_KIMARIJI_LABELS = [
+  '1字(7首)',
+  '2字(42首)',
+  '3字(37首)',
+  '4字(6首)',
+  '5字(2首)',
+  '6字(6首)',
+];
+const COMPACT_KIMARIJI_LABELS = ['1字', '2字', '3字', '4字', '5字', '6字'];
+
 export function StatsCharts({ matchStats, skinId }: StatsChartsProps) {
   const { t } = useTranslation();
   const kimarijiCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -43,8 +53,9 @@ export function StatsCharts({ matchStats, skinId }: StatsChartsProps) {
     const isDark = skinId === 'cyber';
     const textColor = isDark ? '#cbd5e1' : '#475569';
     const gridColor = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(15,23,42,0.08)';
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 480;
 
-    const labels = ['1字(7首)', '2字(42首)', '3字(37首)', '4字(6首)', '5字(2首)', '6字(6首)'];
+    const labels = isNarrow ? COMPACT_KIMARIJI_LABELS : FULL_KIMARIJI_LABELS;
     const accData: number[] = [];
     const speedData: number[] = [];
 
@@ -94,23 +105,40 @@ export function StatsCharts({ matchStats, skinId }: StatsChartsProps) {
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            x: { ticks: { color: textColor }, grid: { display: false } },
+            x: {
+              ticks: { color: textColor, maxRotation: 0 },
+              grid: { display: false },
+            },
             y: {
               beginAtZero: true,
               max: 100,
               ticks: { color: textColor },
               grid: { color: gridColor },
-              title: { display: true, text: '獲得率(%)', color: textColor },
+              title: { display: !isNarrow, text: '獲得率(%)', color: textColor },
             },
             y1: {
               beginAtZero: true,
               position: 'right',
               ticks: { color: textColor },
               grid: { display: false },
-              title: { display: true, text: '反応(秒)', color: textColor },
+              title: { display: !isNarrow, text: '反応(秒)', color: textColor },
             },
           },
-          plugins: { legend: { labels: { color: textColor } } },
+          plugins: {
+            legend: {
+              labels: { color: textColor, boxWidth: isNarrow ? 12 : 24 },
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0]?.dataIndex;
+                  return typeof idx === 'number'
+                    ? (FULL_KIMARIJI_LABELS[idx] ?? items[0].label)
+                    : '';
+                },
+              },
+            },
+          },
         },
       });
     }
@@ -150,7 +178,10 @@ export function StatsCharts({ matchStats, skinId }: StatsChartsProps) {
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            x: { ticks: { color: textColor }, grid: { display: false } },
+            x: {
+              ticks: { color: textColor, maxRotation: 0 },
+              grid: { display: false },
+            },
             y: {
               beginAtZero: true,
               max: 100,
@@ -164,7 +195,11 @@ export function StatsCharts({ matchStats, skinId }: StatsChartsProps) {
               grid: { display: false },
             },
           },
-          plugins: { legend: { labels: { color: textColor } } },
+          plugins: {
+            legend: {
+              labels: { color: textColor, boxWidth: isNarrow ? 12 : 24 },
+            },
+          },
         },
       });
     }
@@ -176,19 +211,19 @@ export function StatsCharts({ matchStats, skinId }: StatsChartsProps) {
   }, [matchStats, skinId]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div className="surface rounded-2xl p-4 sm:p-5 shadow-sm">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+      <div className="surface rounded-2xl p-3.5 sm:p-5 shadow-sm min-w-0">
         <h3 className="font-extrabold text-sm mb-1">{t('stats.chart.kimarijiTitle')}</h3>
         <p className="text-[11px] text-muted mb-3">{t('stats.chart.kimarijiDesc')}</p>
-        <div className="relative h-64">
+        <div className="relative h-56 sm:h-64">
           <canvas ref={kimarijiCanvasRef} />
         </div>
       </div>
 
-      <div className="surface rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div className="surface rounded-2xl p-3.5 sm:p-5 shadow-sm min-w-0">
         <h3 className="font-extrabold text-sm mb-1">{t('stats.chart.trendTitle')}</h3>
         <p className="text-[11px] text-muted mb-3">{t('stats.chart.trendDesc')}</p>
-        <div className="relative h-64">
+        <div className="relative h-56 sm:h-64">
           <canvas ref={trendCanvasRef} />
         </div>
       </div>

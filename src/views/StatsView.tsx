@@ -1,5 +1,5 @@
 import { Award, BarChart3, Settings, Zap } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState, type CSSProperties } from 'react';
 import { BadgeIcon } from '../components/BadgeIcon';
 import { BADGES, POEMS } from '../data/poems';
 import { computeGlobalAvgMs, computePoemAnalytics } from '../domain/progression';
@@ -21,11 +21,12 @@ const GRADE_STYLES: Record<PoemGradeId, { label: string; className: string }> = 
   A: { label: 'A', className: 'bg-emerald-500 text-white' },
   B: { label: 'B', className: 'bg-sky-500 text-white' },
   C: { label: 'C', className: 'bg-rose-500 text-white' },
-  none: { label: '-', className: 'surface-alt text-muted' },
+  none: { label: '-', className: 'surface text-muted border border-[var(--border-color)]' },
 };
 
 export default function StatsView({ profile, onTrainWeak, onOpenSettings }: StatsViewProps) {
   const { t } = useTranslation();
+  const tableHeadingId = useId();
   const { matchStats, progression, settings } = profile;
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -84,12 +85,19 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
     return sorted;
   }, [kFilter, matchStats.perPoem, searchQuery, sortBy]);
 
+  const tableCssVars = {
+    '--label-seen': JSON.stringify(t('stats.table.col.seen')),
+    '--label-acc': JSON.stringify(t('stats.table.col.acc')),
+    '--label-otetsuki': JSON.stringify(t('stats.table.col.otetsuki')),
+    '--label-speed': JSON.stringify(t('stats.table.col.avgSpeed')),
+  } as CSSProperties;
+
   return (
-    <section className="space-y-5 pb-8">
+    <section className="space-y-4 sm:space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold flex items-center gap-2">
-            <BarChart3 aria-hidden="true" className="w-6 h-6 text-accent" />
+            <BarChart3 aria-hidden="true" className="w-6 h-6 text-accent shrink-0" />
             {t('stats.heading')}
           </h1>
           <p className="text-xs text-muted mt-0.5">{t('stats.caption')}</p>
@@ -98,55 +106,55 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
           <button
             type="button"
             onClick={onTrainWeak}
-            className="px-3.5 py-2 rounded-xl btn-accent text-xs font-extrabold flex items-center gap-1.5 shadow-sm"
+            className="flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-xl btn-accent text-xs font-extrabold flex items-center gap-1.5 shadow-sm min-h-11"
           >
-            <Zap aria-hidden="true" className="w-4 h-4" />
+            <Zap aria-hidden="true" className="w-4 h-4 shrink-0" />
             {t('stats.trainWeak')}
           </button>
           <button
             type="button"
             onClick={onOpenSettings}
-            className="px-3 py-2 rounded-xl surface text-xs font-bold flex items-center gap-1.5 hover:opacity-80"
+            className="flex-1 sm:flex-none justify-center px-3 py-2.5 rounded-xl surface text-xs font-bold flex items-center gap-1.5 hover:opacity-80 min-h-11"
           >
-            <Settings aria-hidden="true" className="w-4 h-4" />
+            <Settings aria-hidden="true" className="w-4 h-4 shrink-0" />
             {t('stats.openDataSettings')}
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="surface rounded-2xl p-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+        <div className="surface rounded-2xl p-3 sm:p-3.5">
           <div className="text-[11px] font-bold text-muted">{t('stats.kpi.games')}</div>
-          <div className="text-2xl font-extrabold mt-1">{matchStats.totalGames}回</div>
+          <div className="text-xl sm:text-2xl font-extrabold mt-1">{matchStats.totalGames}回</div>
         </div>
-        <div className="surface rounded-2xl p-3.5">
+        <div className="surface rounded-2xl p-3 sm:p-3.5">
           <div className="text-[11px] font-bold text-muted">{t('stats.kpi.accuracy')}</div>
-          <div className="text-2xl font-extrabold text-accent mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-accent mt-1">
             {overallAcc !== null ? `${overallAcc}%` : '--%'}
           </div>
         </div>
-        <div className="surface rounded-2xl p-3.5">
+        <div className="surface rounded-2xl p-3 sm:p-3.5">
           <div className="text-[11px] font-bold text-muted">{t('stats.kpi.avgSpeed')}</div>
-          <div className="text-2xl font-extrabold mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold mt-1">
             {avgMs !== null ? `${(avgMs / 1000).toFixed(2)}秒` : '--秒'}
           </div>
         </div>
-        <div className="surface rounded-2xl p-3.5">
+        <div className="surface rounded-2xl p-3 sm:p-3.5">
           <div className="text-[11px] font-bold text-muted">{t('stats.kpi.fastest')}</div>
-          <div className="text-2xl font-extrabold text-amber-500 mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-amber-500 mt-1">
             {matchStats.fastestMs !== null ? `${(matchStats.fastestMs / 1000).toFixed(2)}秒` : '--秒'}
           </div>
         </div>
-        <div className="surface rounded-2xl p-3.5">
+        <div className="surface rounded-2xl p-3 sm:p-3.5">
           <div className="text-[11px] font-bold text-muted">{t('stats.kpi.otetsukiRate')}</div>
-          <div className="text-2xl font-extrabold text-rose-500 mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-rose-500 mt-1">
             {otetsukiRate !== null ? `${otetsukiRate}%` : '--%'}
           </div>
         </div>
-        <div className="surface rounded-2xl p-3.5">
+        <div className="surface rounded-2xl p-3 sm:p-3.5">
           <div className="text-[11px] font-bold text-muted">{t('stats.kpi.karaAvoided')}</div>
-          <div className="text-2xl font-extrabold text-emerald-500 mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-emerald-500 mt-1">
             {matchStats.totalKaraAvoided}回
           </div>
         </div>
@@ -156,7 +164,7 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
       <StatsCharts matchStats={matchStats} skinId={settings.skinId} />
 
       {/* Badges */}
-      <div className="surface rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div className="surface rounded-2xl p-3.5 sm:p-5 shadow-sm">
         <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
           <Award aria-hidden="true" className="w-4 h-4 text-accent" />
           {t('stats.badges.heading')}
@@ -188,24 +196,26 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
         </div>
       </div>
 
-      {/* Per-Poem Detailed Table */}
-      <div className="surface rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      {/* Per-Poem Detailed Table (Container-Query Responsive Stacked Cards on Mobile / 9-Col Table on Wide) */}
+      <div className="surface rounded-2xl p-3.5 sm:p-5 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <h3 className="font-extrabold text-sm">{t('stats.table.heading')}</h3>
-          <div className="flex flex-wrap items-center gap-2">
+          <h3 id={tableHeadingId} className="font-extrabold text-sm">
+            {t('stats.table.heading')}
+          </h3>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('stats.table.searchPlaceholder')}
               aria-label={t('stats.table.searchPlaceholder')}
-              className="surface-alt rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="col-span-2 sm:w-auto surface-alt rounded-xl px-3 py-2 sm:py-1.5 text-base sm:text-xs min-h-11 sm:min-h-9"
             />
             <select
               value={kFilter}
               aria-label={t('stats.filter.all')}
               onChange={(e) => setKFilter(e.target.value as KimarijiFilter)}
-              className="surface-alt rounded-xl px-2.5 py-1.5 text-xs font-semibold"
+              className="w-full sm:w-auto surface-alt rounded-xl px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-semibold min-h-11 sm:min-h-9"
             >
               <option value="all">{t('stats.filter.all')}</option>
               <option value="1">{t('stats.filter.k1')}</option>
@@ -221,7 +231,7 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
               value={sortBy}
               aria-label={t('stats.sort.id')}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="surface-alt rounded-xl px-2.5 py-1.5 text-xs font-semibold"
+              className="w-full sm:w-auto surface-alt rounded-xl px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-semibold min-h-11 sm:min-h-9"
             >
               <option value="id">{t('stats.sort.id')}</option>
               <option value="accAsc">{t('stats.sort.accAsc')}</option>
@@ -231,8 +241,13 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-labelledby={tableHeadingId}
+          className="stats-table-container"
+        >
+          <table className="stats-table w-full text-left border-collapse text-xs" style={tableCssVars}>
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700 text-muted">
                 <th scope="col" className="py-2 px-2">
@@ -266,7 +281,7 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {tableRows.length === 0 ? (
-                <tr>
+                <tr className="stats-empty-row">
                   <td colSpan={9} className="py-8 text-center text-muted">
                     {t('stats.table.empty')}
                   </td>
@@ -275,43 +290,53 @@ export default function StatsView({ profile, onTrainWeak, onOpenSettings }: Stat
                 tableRows.map((row) => {
                   const gradeMeta = GRADE_STYLES[row.grade];
                   return (
-                    <tr key={row.poem.id} className="hover:bg-black/5 dark:hover:bg-white/5">
-                      <td className="py-2 px-2 font-bold text-muted">{row.poem.id}</td>
-                      <td className="py-2 px-2 whitespace-nowrap">
-                        <div className="font-bold">{row.poem.author}</div>
+                    <tr
+                      key={row.poem.id}
+                      className="stats-poem-row hover:bg-black/5 dark:hover:bg-white/5"
+                    >
+                      <td className="col-id py-2 px-2 font-bold text-muted">{row.poem.id}</td>
+                      <th scope="row" className="col-poet py-2 px-2 whitespace-nowrap font-normal">
+                        <div className="font-bold flex items-center gap-1.5 flex-wrap">
+                          <span className="stats-mobile-id text-[11px] font-extrabold text-muted">
+                            #{row.poem.id}
+                          </span>
+                          <span>{row.poem.author}</span>
+                        </div>
                         <div className="text-[10px] text-muted">{row.poem.epithet}</div>
-                      </td>
-                      <td className="py-2 px-2 whitespace-nowrap">
+                      </th>
+                      <td className="col-kimariji py-2 px-2 whitespace-nowrap">
                         <span className="px-2 py-0.5 rounded font-extrabold kimariji-badge">
                           {row.poem.kimariji}
                         </span>
                         <span className="text-[10px] text-muted ml-1">{row.poem.kimarijiLen}字</span>
                       </td>
-                      <td className="py-2 px-2">
+                      <td className="col-poem py-2 px-2">
                         <div className="font-bold">{row.poem.kami}</div>
                         <div className="text-[11px] text-muted">{row.poem.shimo}</div>
                       </td>
-                      <td className="py-2 px-2 text-right font-semibold">{row.stat.seen}</td>
+                      <td className="col-seen py-2 px-2 text-right font-semibold">
+                        {row.stat.seen}
+                      </td>
                       <td
-                        className={`py-2 px-2 text-right font-extrabold ${
+                        className={`col-acc py-2 px-2 text-right font-extrabold ${
                           row.acc !== null && row.acc < 60 ? 'text-rose-500' : 'text-accent'
                         }`}
                       >
                         {row.acc !== null ? `${row.acc}%` : '--'}
                       </td>
                       <td
-                        className={`py-2 px-2 text-right font-bold ${
+                        className={`col-otetsuki py-2 px-2 text-right font-bold ${
                           row.stat.otetsuki > 0 ? 'text-rose-500' : 'text-muted'
                         }`}
                       >
                         {row.stat.otetsuki}
                       </td>
-                      <td className="py-2 px-2 text-right font-semibold">
+                      <td className="col-speed py-2 px-2 text-right font-semibold">
                         {row.avgMs !== null ? `${(row.avgMs / 1000).toFixed(2)}秒` : '--'}
                       </td>
-                      <td className="py-2 px-2 text-center">
+                      <td className="col-grade py-2 px-2 text-center">
                         <span
-                          className={`inline-block w-6 py-0.5 rounded-md font-extrabold text-[11px] ${gradeMeta.className}`}
+                          className={`inline-block w-6 py-0.5 rounded-md font-extrabold text-[11px] text-center ${gradeMeta.className}`}
                         >
                           {gradeMeta.label}
                         </span>
