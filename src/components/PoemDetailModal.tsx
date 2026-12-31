@@ -48,8 +48,18 @@ export function PoemDetailModal({
           <div className="grid grid-cols-1 sm:grid-cols-12">
             {/* Left Character Visual */}
             <div
-              className={`sm:col-span-5 relative min-h-[240px] sm:min-h-[380px] flex flex-col justify-end p-4 text-white class-bg-${poem.poetClass}`}
+              className={`sm:col-span-5 relative min-h-[196px] sm:min-h-[380px] flex flex-col justify-end p-4 text-white class-bg-${poem.poetClass}`}
             >
+              {/* Mobile Top-Right Close Button Overlay */}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t('modal.poem.closeAria')}
+                className="sm:hidden absolute top-3 right-3 z-20 w-10 h-10 rounded-xl bg-black/50 text-white backdrop-blur-sm flex items-center justify-center hover:bg-black/65 transition"
+              >
+                <X aria-hidden="true" className="w-5 h-5" />
+              </button>
+
               {poem.hasArt ? (
                 <img
                   src={resolveAssetUrl(poem.art)}
@@ -59,7 +69,7 @@ export function PoemDetailModal({
                 />
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-                  <div className="w-24 h-24 rounded-full border-2 border-white/40 flex items-center justify-center font-mincho text-4xl font-extrabold bg-black/20 backdrop-blur-sm">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-white/40 flex items-center justify-center font-mincho text-3xl sm:text-4xl font-extrabold bg-black/20 backdrop-blur-sm">
                     {poem.author.slice(0, 1)}
                   </div>
                 </div>
@@ -84,7 +94,7 @@ export function PoemDetailModal({
             </div>
 
             {/* Right Details */}
-            <div className="sm:col-span-7 p-5 space-y-3.5">
+            <div className="sm:col-span-7 p-4 sm:p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold btn-accent">
@@ -101,9 +111,9 @@ export function PoemDetailModal({
                   type="button"
                   onClick={onClose}
                   aria-label={t('modal.poem.closeAria')}
-                  className="p-1.5 rounded-lg surface-alt hover:opacity-80"
+                  className="hidden sm:flex w-9 h-9 items-center justify-center rounded-xl surface-alt hover:opacity-80 shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X aria-hidden="true" className="w-4 h-4" />
                 </button>
               </div>
 
@@ -114,13 +124,13 @@ export function PoemDetailModal({
                 <p className="text-xs font-bold italic leading-relaxed">「{poem.quote}」</p>
               </div>
 
-              <div className="surface-alt rounded-2xl p-3.5 space-y-1.5">
-                <div className="font-mincho text-base font-extrabold leading-relaxed">
+              <div className="surface-alt rounded-2xl p-3 sm:p-3.5 space-y-1.5">
+                <div className="font-mincho text-sm sm:text-base font-extrabold leading-relaxed">
                   {poem.kami}
                 </div>
                 <div className="text-[11px] text-muted">{poem.kamiRead}</div>
                 <div className="h-px bg-gray-200 dark:bg-gray-700 my-1.5" />
-                <div className="font-mincho text-base font-extrabold text-accent leading-relaxed">
+                <div className="font-mincho text-sm sm:text-base font-extrabold text-accent leading-relaxed">
                   {poem.shimo}
                 </div>
                 <div className="text-[11px] text-muted">{poem.shimoKana}</div>
@@ -141,18 +151,18 @@ export function PoemDetailModal({
                 <button
                   type="button"
                   onClick={() => onSpeak(poem)}
-                  className="flex-1 py-2.5 rounded-xl btn-accent font-extrabold text-xs flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 px-2 rounded-xl btn-accent font-extrabold text-xs flex items-center justify-center gap-1.5 min-h-11"
                 >
-                  <Volume2 className="w-4 h-4" />
-                  {t('modal.poem.speak')}
+                  <Volume2 aria-hidden="true" className="w-4 h-4 shrink-0" />
+                  <span>{t('modal.poem.speak')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onSetPartner(poem.id)}
-                  className="flex-1 py-2.5 rounded-xl bg-amber-500 text-white hover:bg-amber-600 font-extrabold text-xs flex items-center justify-center gap-1.5 transition"
+                  className="flex-1 py-2.5 px-2 rounded-xl bg-amber-500 text-white hover:bg-amber-600 font-extrabold text-xs flex items-center justify-center gap-1.5 transition min-h-11"
                 >
-                  <Crown className="w-4 h-4" />
-                  {t('modal.poem.setPartner')}
+                  <Crown aria-hidden="true" className="w-4 h-4 shrink-0" />
+                  <span>{t('modal.poem.setPartner')}</span>
                 </button>
               </div>
             </div>

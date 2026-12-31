@@ -14,7 +14,7 @@ interface HeaderProps {
   onToggleSettings: () => void;
 }
 
-const NAV_ITEMS: ReadonlyArray<{
+export const PRIMARY_NAV_ITEMS: ReadonlyArray<{
   tab: PrimaryTabId;
   labelKey: TranslationKey;
   Icon: typeof Home;
@@ -40,29 +40,31 @@ export function Header({
   const profileAriaLabel = t('header.profileSwitchAria', { name: activeProfile.meta.name });
 
   return (
-    <header className="surface sticky top-0 z-30 shadow-sm">
-      <div className="max-w-6xl mx-auto px-1.5 sm:px-5 h-14 flex items-center justify-between gap-1 sm:gap-2">
+    <header className="surface sticky top-0 z-30 shadow-sm pt-[env(safe-area-inset-top,0px)]">
+      <div className="max-w-6xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onSelectTab('home')}
-          className="flex items-center gap-2 min-w-0 text-left hover:opacity-90 transition"
+          className="flex items-center gap-2 min-w-0 text-left hover:opacity-90 transition min-h-10"
         >
-          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl btn-accent flex items-center justify-center font-mincho font-extrabold text-sm sm:text-lg shrink-0 shadow-sm">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl btn-accent flex items-center justify-center font-mincho font-extrabold text-base sm:text-lg shrink-0 shadow-sm">
             {t('app.logoChar')}
           </div>
-          <div className="truncate hidden min-[620px]:block">
-            <div className="font-extrabold text-sm sm:text-base tracking-tight leading-tight truncate">
+          <div className="min-w-0">
+            <div className="font-extrabold text-xs min-[390px]:text-sm sm:text-base tracking-tight leading-tight truncate">
               {t('app.title')}
             </div>
-            <div className="text-[11px] text-muted hidden lg:block">{t('app.subtitle')}</div>
+            <div className="text-[11px] text-muted hidden lg:block truncate">
+              {t('app.subtitle')}
+            </div>
           </div>
         </button>
 
         <nav
-          className="flex items-center gap-1 sm:gap-1.5 shrink-0"
+          className="hidden md:flex items-center gap-1.5 shrink-0"
           aria-label={t('header.navAria')}
         >
-          {NAV_ITEMS.map(({ tab, labelKey, Icon }) => {
+          {PRIMARY_NAV_ITEMS.map(({ tab, labelKey, Icon }) => {
             const isActive = activeView === tab;
             return (
               <button
@@ -70,37 +72,34 @@ export function Header({
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(tab)}
-                className={`px-1.5 min-[390px]:px-2 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-sm font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 transition ${
+                className={`px-3.5 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition min-h-10 ${
                   isActive ? 'btn-accent shadow-sm' : 'surface-alt hover:opacity-80'
                 }`}
               >
-                <Icon
-                  aria-hidden="true"
-                  className="hidden min-[480px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
-                />
+                <Icon aria-hidden="true" className="w-4 h-4 shrink-0" />
                 <span>{t(labelKey)}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenProfileModal}
             aria-label={profileAriaLabel}
             title={profileAriaLabel}
-            className="p-1 sm:px-2.5 sm:py-1.5 rounded-lg surface-alt hover:opacity-85 transition flex items-center gap-1.5"
+            className="px-2 sm:px-2.5 py-1.5 rounded-xl surface-alt hover:opacity-85 transition flex items-center gap-1.5 min-h-10"
           >
             <PoetAvatar
               poem={partner}
-              sizeClass="w-5 h-5 sm:w-5 sm:h-5"
+              sizeClass="w-5 h-5"
               shapeClass="rounded-full"
               textSizeClass="text-[10px]"
               alt=""
               className="border border-amber-400/80"
             />
-            <span className="hidden min-[460px]:inline max-w-[4.5rem] sm:max-w-[7rem] truncate text-[11px] sm:text-xs font-extrabold">
+            <span className="max-w-[4.5rem] min-[420px]:max-w-[6rem] sm:max-w-[7rem] truncate text-[11px] sm:text-xs font-extrabold">
               {activeProfile.meta.name}
             </span>
           </button>
@@ -110,7 +109,7 @@ export function Header({
             onClick={onToggleSound}
             aria-pressed={soundOn}
             aria-label={t('header.soundToggleTitle')}
-            className="p-1.5 sm:p-2 rounded-lg surface-alt hover:opacity-80 transition"
+            className="w-10 h-10 rounded-xl surface-alt hover:opacity-80 transition flex items-center justify-center shrink-0"
           >
             {soundOn ? (
               <Volume2 aria-hidden="true" className="w-4 h-4" />
@@ -124,7 +123,7 @@ export function Header({
             onClick={onToggleSettings}
             aria-current={isSettingsActive ? 'page' : undefined}
             aria-label={t('header.settingsTitle')}
-            className={`p-1.5 sm:p-2 rounded-lg transition ${
+            className={`w-10 h-10 rounded-xl transition flex items-center justify-center shrink-0 ${
               isSettingsActive ? 'btn-accent shadow-sm' : 'surface-alt hover:opacity-80'
             }`}
           >

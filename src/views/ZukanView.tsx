@@ -70,13 +70,13 @@ export function ZukanView({ perPoem, onSelectPoem }: ZukanViewProps) {
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-amber-500" />
+            <Sparkles aria-hidden="true" className="w-6 h-6 text-amber-500 shrink-0" />
             {t('zukan.heading')}
           </h1>
-          <p className="text-xs text-muted mt-0.5">
+          <p className="text-xs text-muted mt-0.5 leading-relaxed">
             {t('zukan.progress', {
               collected: collectedCount,
               artCount: FEATURED_POEMS.length,
@@ -84,19 +84,21 @@ export function ZukanView({ perPoem, onSelectPoem }: ZukanViewProps) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('zukan.searchPlaceholder')}
-            className="surface rounded-xl px-3 py-1.5 text-xs focus:outline-none"
+            aria-label={t('zukan.searchPlaceholder')}
+            className="col-span-2 sm:w-auto surface rounded-xl px-3 py-2 sm:py-1.5 text-base sm:text-xs min-h-11 sm:min-h-9"
           />
 
           <select
             value={rarityFilter}
+            aria-label={t('zukan.rarity.all')}
             onChange={(e) => setRarityFilter(e.target.value as RarityFilter)}
-            className="surface rounded-xl px-2.5 py-1.5 text-xs font-semibold"
+            className="w-full sm:w-auto surface rounded-xl px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-semibold min-h-11 sm:min-h-9"
           >
             <option value="all">{t('zukan.rarity.all')}</option>
             <option value="art">
@@ -109,8 +111,9 @@ export function ZukanView({ perPoem, onSelectPoem }: ZukanViewProps) {
 
           <select
             value={classFilter}
+            aria-label={t('zukan.class.all')}
             onChange={(e) => setClassFilter(e.target.value as ClassFilter)}
-            className="surface rounded-xl px-2.5 py-1.5 text-xs font-semibold"
+            className="w-full sm:w-auto surface rounded-xl px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-semibold min-h-11 sm:min-h-9"
           >
             <option value="all">{t('zukan.class.all')}</option>
             {POET_CLASSES.map((cls) => (
@@ -122,8 +125,9 @@ export function ZukanView({ perPoem, onSelectPoem }: ZukanViewProps) {
 
           <select
             value={colorFilter}
+            aria-label={t('zukan.color.all')}
             onChange={(e) => setColorFilter(e.target.value as ColorFilter)}
-            className="surface rounded-xl px-2.5 py-1.5 text-xs font-semibold"
+            className="w-full sm:w-auto surface rounded-xl px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-semibold min-h-11 sm:min-h-9"
           >
             <option value="all">{t('zukan.color.all')}</option>
             {GOSHIKI_COLORS.map((color) => (
@@ -135,8 +139,9 @@ export function ZukanView({ perPoem, onSelectPoem }: ZukanViewProps) {
 
           <select
             value={kLenFilter}
+            aria-label={t('zukan.klen.all')}
             onChange={(e) => setKLenFilter(e.target.value as KLenFilter)}
-            className="surface rounded-xl px-2.5 py-1.5 text-xs font-semibold"
+            className="w-full sm:w-auto surface rounded-xl px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-semibold min-h-11 sm:min-h-9"
           >
             <option value="all">{t('zukan.klen.all')}</option>
             {([1, 2, 3, 4, 5, 6] as const).map((n) => (
@@ -148,7 +153,7 @@ export function ZukanView({ perPoem, onSelectPoem }: ZukanViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-3.5">
         {filteredPoems.length === 0 ? (
           <div className="col-span-full text-center py-10 text-sm text-muted">
             {t('zukan.empty')}

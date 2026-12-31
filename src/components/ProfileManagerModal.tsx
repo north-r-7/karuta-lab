@@ -173,7 +173,10 @@ export function ProfileManagerModal({
           <>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h1 id={titleId} className="font-extrabold text-base sm:text-lg flex items-center gap-2">
+                <h1
+                  id={titleId}
+                  className="font-extrabold text-base sm:text-lg flex items-center gap-2"
+                >
                   <Users aria-hidden="true" className="w-5 h-5 text-accent shrink-0" />
                   {t('modal.profile.title', { count: profiles.length, max: MAX_PROFILES })}
                 </h1>
@@ -183,7 +186,7 @@ export function ProfileManagerModal({
                 type="button"
                 onClick={onClose}
                 aria-label={t('modal.poem.closeAria')}
-                className="p-2 rounded-xl surface-alt hover:opacity-80 transition shrink-0"
+                className="w-10 h-10 rounded-xl surface-alt hover:opacity-80 transition shrink-0 flex items-center justify-center"
               >
                 <X aria-hidden="true" className="w-4 h-4" />
               </button>
@@ -209,7 +212,7 @@ export function ProfileManagerModal({
                       type="button"
                       autoFocus={isActive}
                       onClick={() => onSwitchProfile(prof.meta.id)}
-                      className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-xl p-1 hover:opacity-90 transition cursor-pointer"
+                      className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left rounded-xl p-1 hover:opacity-90 transition cursor-pointer"
                     >
                       <PoetAvatar
                         poem={partner}
@@ -221,7 +224,7 @@ export function ProfileManagerModal({
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-extrabold text-sm truncate max-w-[10.5rem] sm:max-w-[14rem]">
+                          <span className="font-extrabold text-sm truncate max-w-[9.5rem] sm:max-w-[14rem]">
                             {prof.meta.name}
                           </span>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold surface">
@@ -254,7 +257,7 @@ export function ProfileManagerModal({
                         onClick={() => openEditForm(prof)}
                         aria-label={t('modal.profile.editAria', { name: prof.meta.name })}
                         title={t('modal.profile.editAction')}
-                        className="p-2 rounded-xl surface hover:opacity-80 transition min-w-9 min-h-9 flex items-center justify-center"
+                        className="p-2 rounded-xl surface hover:opacity-80 transition min-w-10 min-h-10 flex items-center justify-center"
                       >
                         <Pencil aria-hidden="true" className="w-3.5 h-3.5" />
                       </button>
@@ -268,7 +271,7 @@ export function ProfileManagerModal({
                             ? t('modal.profile.deleteAction')
                             : t('modal.profile.lastCannotDelete')
                         }
-                        className={`p-2 rounded-xl transition min-w-9 min-h-9 flex items-center justify-center ${
+                        className={`p-2 rounded-xl transition min-w-10 min-h-10 flex items-center justify-center ${
                           canDeleteAny
                             ? 'surface text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
                             : 'surface opacity-35 cursor-not-allowed'
@@ -319,7 +322,7 @@ export function ProfileManagerModal({
                 type="button"
                 onClick={() => setStep('list')}
                 aria-label={t('modal.poem.closeAria')}
-                className="p-2 rounded-xl surface-alt hover:opacity-80 transition"
+                className="w-10 h-10 rounded-xl surface-alt hover:opacity-80 transition flex items-center justify-center"
               >
                 <X aria-hidden="true" className="w-4 h-4" />
               </button>

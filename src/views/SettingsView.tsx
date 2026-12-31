@@ -64,21 +64,21 @@ export function SettingsView({
   const backupFileInputId = `${baseId}-backup-file`;
 
   return (
-    <section className="space-y-5 pb-8 max-w-4xl mx-auto">
+    <section className="space-y-4 sm:space-y-5 max-w-4xl mx-auto">
       {/* Page Header & Back Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold flex items-center gap-2">
-            <Settings aria-hidden="true" className="w-6 h-6 text-accent" />
+            <Settings aria-hidden="true" className="w-6 h-6 text-accent shrink-0" />
             {t('settings.heading')}
           </h1>
-          <p className="text-xs text-muted mt-0.5">{t('settings.caption')}</p>
+          <p className="text-xs text-muted mt-0.5 leading-relaxed">{t('settings.caption')}</p>
         </div>
 
         <button
           type="button"
           onClick={onBack}
-          className="self-start sm:self-auto px-3.5 py-2 rounded-xl surface text-xs font-extrabold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm"
+          className="self-start sm:self-auto px-3.5 py-2.5 rounded-xl surface text-xs font-extrabold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           {t('settings.back')}
@@ -94,7 +94,7 @@ export function SettingsView({
           </legend>
           <p className="text-xs text-muted">{t('settings.skin.desc')}</p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
             {SKINS.map((sk) => {
               const selected = sk.id === settings.skinId;
               return (
@@ -103,25 +103,25 @@ export function SettingsView({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onApplySkin(sk.id)}
-                  className={`text-left rounded-2xl p-3.5 border-2 transition min-h-12 flex flex-col justify-between gap-2 ${
+                  className={`text-left rounded-2xl p-3 sm:p-3.5 border-2 transition min-h-12 flex flex-col justify-between gap-2 ${
                     selected
                       ? 'border-accent bg-accent-soft shadow-sm'
                       : 'surface-alt border-transparent hover:border-gray-300'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                    <div className="flex items-center gap-1">
                       {sk.swatch.map((colorHex) => (
                         <span
                           key={colorHex}
                           aria-hidden="true"
-                          className="w-4 h-4 rounded-full border border-black/15"
+                          className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/15"
                           style={{ background: colorHex }}
                         />
                       ))}
                     </div>
                     {selected && (
-                      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold btn-accent">
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold btn-accent">
                         <Check aria-hidden="true" className="w-3 h-3" />
                         {t('settings.selectedBadge')}
                       </span>
@@ -387,9 +387,9 @@ export function SettingsView({
           <button
             type="button"
             onClick={onOpenProfileModal}
-            className="self-start sm:self-auto shrink-0 px-3.5 py-2.5 rounded-xl btn-accent text-xs font-extrabold flex items-center gap-1.5 shadow-sm min-h-11"
+            className="w-full sm:w-auto justify-center shrink-0 px-3.5 py-2.5 rounded-xl btn-accent text-xs font-extrabold flex items-center gap-1.5 shadow-sm min-h-11"
           >
-            <Users aria-hidden="true" className="w-4 h-4" />
+            <Users aria-hidden="true" className="w-4 h-4 shrink-0" />
             {t('settings.data.profile.action')}
           </button>
         </div>
@@ -400,21 +400,21 @@ export function SettingsView({
             <div className="text-xs font-extrabold">{t('settings.data.export.title')}</div>
             <div className="text-[11px] text-muted mt-0.5">{t('settings.data.export.desc')}</div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2">
             <button
               type="button"
               onClick={onExportAllJson}
-              className="px-3.5 py-2.5 rounded-xl surface text-xs font-extrabold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11"
+              className="justify-center px-3.5 py-2.5 rounded-xl surface text-xs font-extrabold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11"
             >
-              <Download aria-hidden="true" className="w-4 h-4 text-accent" />
+              <Download aria-hidden="true" className="w-4 h-4 text-accent shrink-0" />
               {t('settings.data.exportAll.action')}
             </button>
             <button
               type="button"
               onClick={onExportActiveProfileJson}
-              className="px-3.5 py-2.5 rounded-xl surface text-xs font-bold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11"
+              className="justify-center px-3.5 py-2.5 rounded-xl surface text-xs font-bold flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11"
             >
-              <Download aria-hidden="true" className="w-4 h-4" />
+              <Download aria-hidden="true" className="w-4 h-4 shrink-0" />
               {t('settings.data.exportSingle.action')}
             </button>
           </div>
@@ -429,7 +429,7 @@ export function SettingsView({
                 {t('settings.data.import.desc')}
               </div>
             </div>
-            <div className="self-start sm:self-auto shrink-0 relative">
+            <div className="w-full sm:w-auto shrink-0 relative">
               <input
                 id={backupFileInputId}
                 name="backupJsonFile"
@@ -446,9 +446,9 @@ export function SettingsView({
               />
               <label
                 htmlFor={backupFileInputId}
-                className="cursor-pointer px-3.5 py-2.5 rounded-xl surface text-xs font-extrabold inline-flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1"
+                className="w-full sm:w-auto justify-center cursor-pointer px-3.5 py-2.5 rounded-xl surface text-xs font-extrabold inline-flex items-center gap-1.5 hover:opacity-85 transition shadow-sm min-h-11 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1"
               >
-                <Upload aria-hidden="true" className="w-4 h-4 text-accent" />
+                <Upload aria-hidden="true" className="w-4 h-4 text-accent shrink-0" />
                 {t('settings.data.import.action')}
               </label>
             </div>
@@ -482,9 +482,9 @@ export function SettingsView({
           <button
             type="button"
             onClick={onOpenResetProfileModal}
-            className="self-start sm:self-auto shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold flex items-center gap-1.5 hover:bg-amber-700 transition shadow-sm min-h-11"
+            className="w-full sm:w-auto justify-center shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold flex items-center gap-1.5 hover:bg-amber-700 transition shadow-sm min-h-11"
           >
-            <RotateCcw aria-hidden="true" className="w-4 h-4" />
+            <RotateCcw aria-hidden="true" className="w-4 h-4 shrink-0" />
             {t('settings.data.resetProfile.action')}
           </button>
         </div>
@@ -501,9 +501,9 @@ export function SettingsView({
           <button
             type="button"
             onClick={onOpenResetAllModal}
-            className="self-start sm:self-auto shrink-0 px-3.5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-1.5 hover:bg-rose-700 transition shadow-sm min-h-11"
+            className="w-full sm:w-auto justify-center shrink-0 px-3.5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-1.5 hover:bg-rose-700 transition shadow-sm min-h-11"
           >
-            <Trash2 aria-hidden="true" className="w-4 h-4" />
+            <Trash2 aria-hidden="true" className="w-4 h-4 shrink-0" />
             {t('settings.data.resetAll.action')}
           </button>
         </div>

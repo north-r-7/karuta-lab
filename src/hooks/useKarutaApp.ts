@@ -8,6 +8,7 @@ import {
   type MatchResultSummary,
   type MatchViewSnapshot,
 } from '../domain/matchSessionEngine';
+import { createSoloPracticePatch } from '../domain/mobileUiHelpers';
 import { translate } from '../i18n';
 import {
   buildBackupFilename,
@@ -282,6 +283,25 @@ export function useKarutaApp(
     engineRef.current?.abortGame();
     startNewGame();
   }, [startNewGame]);
+
+  const startSoloPractice = useCallback(() => {
+    const lang = activeProfileRef.current.settings.lang;
+    const nextState = repository.updateActiveProfile((prof) => {
+      const patch = createSoloPracticePatch(prof.settings);
+      return {
+        ...prof,
+        settings: {
+          ...prof.settings,
+          ...patch,
+        },
+      };
+    });
+    setAppState(nextState);
+    const updatedProfile = nextState.profiles[nextState.activeProfileId];
+    engineRef.current?.abortGame();
+    startNewGame(updatedProfile);
+    showToast(translate(lang, 'home.lobby.quickSoloToast'));
+  }, [repository, showToast, startNewGame]);
 
   const startWeakTraining = useCallback(() => {
     const lang = activeProfileRef.current.settings.lang;
@@ -613,6 +633,7 @@ export function useKarutaApp(
     speakPartnerQuote,
     speakFullPoem,
     startGameFromHome,
+    startSoloPractice,
     startNewGame,
     startWeakTraining,
     quitPlayToHome,

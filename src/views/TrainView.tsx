@@ -23,19 +23,19 @@ export function TrainView({ profile, onTrainWeak }: TrainViewProps) {
   }, [profile.matchStats.perPoem]);
 
   return (
-    <section className="space-y-5 pb-8">
+    <section className="space-y-4 sm:space-y-5">
       <div>
         <h1 className="text-xl font-extrabold flex items-center gap-2">
-          <BookOpen aria-hidden="true" className="w-6 h-6 text-accent" />
+          <BookOpen aria-hidden="true" className="w-6 h-6 text-accent shrink-0" />
           {t('train.heading')}
         </h1>
-        <p className="text-xs text-muted mt-0.5">{t('train.caption')}</p>
+        <p className="text-xs text-muted mt-0.5 leading-relaxed">{t('train.caption')}</p>
       </div>
 
       {/* Active Training Section */}
       <div className="surface rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
         <h2 className="font-extrabold text-base flex items-center gap-2">
-          <Flame aria-hidden="true" className="w-5 h-5 text-amber-500" />
+          <Flame aria-hidden="true" className="w-5 h-5 text-amber-500 shrink-0" />
           {t('train.activeSection.heading')}
         </h2>
 
@@ -54,9 +54,9 @@ export function TrainView({ profile, onTrainWeak }: TrainViewProps) {
           <button
             type="button"
             onClick={onTrainWeak}
-            className="self-start sm:self-auto shrink-0 px-4 py-3 rounded-xl btn-accent text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-md"
+            className="w-full sm:w-auto justify-center shrink-0 px-4 py-3 rounded-xl btn-accent text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-md min-h-11"
           >
-            <Zap aria-hidden="true" className="w-4 h-4" />
+            <Zap aria-hidden="true" className="w-4 h-4 shrink-0" />
             {t('train.weak.action')}
           </button>
         </div>
@@ -65,7 +65,7 @@ export function TrainView({ profile, onTrainWeak }: TrainViewProps) {
       {/* Phase 2 Upcoming Practice Modes */}
       <div className="surface rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
         <h2 className="font-extrabold text-base flex items-center gap-2">
-          <Sparkles aria-hidden="true" className="w-5 h-5 text-accent" />
+          <Sparkles aria-hidden="true" className="w-5 h-5 text-accent shrink-0" />
           {t('train.upcomingSection.heading')}
         </h2>
 
